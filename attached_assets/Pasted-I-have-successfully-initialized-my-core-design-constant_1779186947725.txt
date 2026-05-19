@@ -1,0 +1,35 @@
+I have successfully initialized my core design constants in src/components/VibeTheme.ts. Now, please generate and update the remaining core application components to finish our UI lockdown. Follow these technical specifications precisely:
+
+Create/Update src/components/HudNavigation.tsx:
+
+Build a responsive top HUD bar using GLASS_STYLE and VIBE_SHADOWS.glass.
+
+Left Section: Display an Admin Profile badge (monospace 'AD' inside a small circle with a #CCFF00 border) labeled with the role 'Administrator'.
+
+Center Section: Implement dual-alert telemetry nodes:
+
+Satellite Node: Use the 📡 symbol. If satellitePrecision < 0.75, overlay a prominent Red ✕ (#C1392B) right over the symbol and flag the text state as 'DEGRADED'.
+
+Cellular Node: Use the 📶 symbol. If uploadDurationSeconds > 30, overlay a prominent Red ✕ (#C1392B) right over the symbol and display the speed threshold status.
+
+Battery Node: A horizontal battery container displaying an active numerical state percentage.
+
+Right Section: A 'Settings Engine' button that toggles an active state color change.
+
+Create/Update src/components/ControlDock.tsx:
+
+Anchor a layout dock bar matching GLASS_STYLE to the bottom of the screen.
+
+Left Section: Build a clear 'Home' button and a toggle button to control the 'Telemetry' drawer visibility.
+
+Center Section: Place an inline input modifier box to adjust historicalBaseRate dynamically. Next to it, render live calculated monetary readouts: Traditional Spend (historicalBaseRate * 420), Optimized Spend (historicalBaseRate * 280), and a prominent Electric Lime (#CCFF00) 'Savings Recovered' summary card.
+
+Right Section: Build a prominent 'Capture' CTA button using Blaze Orange (#F05A28) and a bold white '+' icon.
+
+Wire everything into src/App.tsx (or your main layout container):
+
+Connect the state hooks for drawerExpanded, isSettingsOpen, historicalBaseRate (default to 95), batteryPercentage (default to 88), satellitePrecision (default to 0.92), and uploadDurationSeconds (default to 14).
+
+Wrap the entire layout inside a full-screen, un-scrollable grid container using the primary background vibe-dark (#0D3A3B) to block any feature creep and satisfy our strict 100 MB code delivery ceiling.
+
+Please generate clean, production-ready TypeScript JSX code for these files."

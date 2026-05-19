@@ -5,15 +5,14 @@ import { MapStage } from './MapStage';
 import { ControlDock } from './ControlDock';
 
 export const NitrogenOptimizationEngine: React.FC = () => {
-  // Normalized mouse position: -1 (top-left) to +1 (bottom-right)
   const [parallel, setParallax] = useState({ nx: 0, ny: 0 });
   const rafRef = useRef<number | null>(null);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;   // -1 → +1
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;  // -1 → +1
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       setParallax({ nx, ny });
     });
   }, []);
@@ -26,14 +25,18 @@ export const NitrogenOptimizationEngine: React.FC = () => {
   const [fieldId] = useState('FIELD-CORN-BELT-04');
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [cachedLogsCount] = useState(2);
-  const [signalPrecision] = useState(4);
-  const [targetPrecision] = useState(10);
-  const [uploadDurationSeconds] = useState(8);
+
+  // New spec state
+  const [satellitePrecision] = useState(0.92);
+  const [uploadDurationSeconds] = useState(14);
+  const [batteryPercentage] = useState(88);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [historicalBaseRate, setHistoricalBaseRate] = useState(95);
 
   const mapPins = [
     { id: 'PIN-01', lat_offset: '35%', lng_offset: '42%', agronomic_issue: 'Nutrient Deficiency' },
     { id: 'PIN-02', lat_offset: '58%', lng_offset: '65%', agronomic_issue: 'Weed Escape' },
-    { id: 'PIN-03', lat_offset: '22%', lng_offset: '78%', agronomic_issue: 'General Info' }
+    { id: 'PIN-03', lat_offset: '22%', lng_offset: '78%', agronomic_issue: 'General Info' },
   ];
 
   const getAvatarPath = (role: string) => {
@@ -61,11 +64,16 @@ export const NitrogenOptimizationEngine: React.FC = () => {
   };
 
   const sharedProps = {
-    parallel, currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
+    parallel,
+    currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
     setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline,
-    setShowRoleModal, cachedLogsCount, signalPrecision, targetPrecision, uploadDurationSeconds,
-    getAvatarPath, getPinIconPath, mapPins, fieldId, handleGlobalHomeDismissal,
-    calculatedMrtnRate: 142, realizedSavingsPerAcre: 18,
+    setShowRoleModal, cachedLogsCount,
+    satellitePrecision, uploadDurationSeconds,
+    batteryPercentage,
+    isSettingsOpen, setIsSettingsOpen,
+    historicalBaseRate, setHistoricalBaseRate,
+    getAvatarPath, getPinIconPath, mapPins, fieldId,
+    handleGlobalHomeDismissal,
   };
 
   // Background moves the most — deepest parallax layer
@@ -99,12 +107,12 @@ export const NitrogenOptimizationEngine: React.FC = () => {
         <div className="p-6">
           <h2 className="text-[#CCFF00] font-black uppercase text-xs tracking-widest mb-2">Telemetry Data</h2>
           <div className="text-white/60 font-mono text-xs">
-            {activeCaptureGateway ? "Capture Active..." : "System Idle - Awaiting Field Input"}
+            {activeCaptureGateway ? 'Capture Active...' : 'System Idle — Awaiting Field Input'}
           </div>
         </div>
       </div>
 
-      {/* PERSISTENT HOME BUTTON — always on top of every panel/modal */}
+      {/* PERSISTENT HOME BUTTON — floats above every drawer/modal */}
       <button
         onClick={handleGlobalHomeDismissal}
         title="Return home"
