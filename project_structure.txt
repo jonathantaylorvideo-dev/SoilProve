@@ -1,0 +1,41 @@
+﻿
++-- [.bolt]
+|   |-- config.json
+|   |-- prompt
++-- [backend]
+|   +-- [data]
+|   |   |-- telemetry_audit.json
+|   |-- server.py
++-- [public]
+|   +-- [avatars]
+|   |   |-- admin.png
+|   |   |-- hand.png
+|   |   |-- manager.png
+|   |   |-- stakeholder.png
+|   +-- [icons]
+|   |   |-- pin-alert-weed.png
+|   |   |-- pin-critical-nitrogen.png
+|   |   |-- pin-info-general.png
+|   |-- vibe-hud-bg.png
++-- [src]
+|   +-- [components]
+|   |   |-- ControlDock.tsx
+|   |   |-- HudNavigation.tsx
+|   |   |-- MapStage.tsx
+|   |   |-- NitrogenOptimizationEngine.tsx
+|   |   |-- VibeTheme.ts
+|   |-- App.tsx
+|   |-- index.css
+|   |-- main.tsx
+|-- .gitignore
+|-- eslint.config.js
+|-- index.html
+|-- package-lock.json
+|-- package.json
+|-- postcss.config.js
+|-- project_structure.txt
+|-- README.md
+|-- tailwind.config.js
+|-- tsconfig.app.json
+|-- tsconfig.node.json
+|-- vite.config.ts

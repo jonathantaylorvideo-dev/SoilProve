@@ -1,0 +1,60 @@
+// src/components/NitrogenOptimizationEngine.tsx
+import React, { useState, useEffect } from 'react';
+import { HudNavigation } from './HudNavigation';
+import { MapStage } from './MapStage';
+import { ControlDock } from './ControlDock';
+
+export const NitrogenOptimizationEngine: React.FC = () => {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [currentRole] = useState<'Administrator' | 'Farm Manager' | 'Farm Hand' | 'Stakeholder'>('Farm Manager');
+  const [isOnline, setIsOnline] = useState(true);
+  const [drawerExpanded, setDrawerExpanded] = useState(false);
+  const [activeCaptureGateway, setActiveCaptureGateway] = useState(false);
+  const [selectedPin, setSelectedPin] = useState(null);
+  const [fieldId] = useState('FIELD-CORN-BELT-04');
+
+  const mapPins = [
+    { id: 'PIN-01', lat_offset: '35%', lng_offset: '42%', agronomic_issue: 'Nutrient Deficiency' },
+    { id: 'PIN-02', lat_offset: '58%', lng_offset: '65%', agronomic_issue: 'Weed Escape' },
+    { id: 'PIN-03', lat_offset: '22%', lng_offset: '78%', agronomic_issue: 'General Info' }
+  ];
+
+  const getAvatarPath = (role: string) => `/avatars/${role.toLowerCase().replace(' ', '')}.png`;
+  const getPinIconPath = (issue: string) => {
+    switch (issue) {
+      case 'Nutrient Deficiency': return '/icons/pin-critical-nitrogen.png';
+      case 'Weed Escape': return '/icons/pin-alert-weed.png';
+      default: return '/icons/pin-info-general.png';
+    }
+  };
+
+  const handleGlobalHomeDismissal = () => {
+    setActiveCaptureGateway(false);
+    setDrawerExpanded(false);
+    setSelectedPin(null);
+  };
+
+  const sharedProps = {
+    mousePos, currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
+    setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline, 
+    getAvatarPath, getPinIconPath, mapPins, fieldId, handleGlobalHomeDismissal
+  };
+
+  return (
+    <div className="w-full h-screen bg-[#0D3A3B] bg-[url('/vibe-hud-bg.png')] bg-cover bg-center text-[#E6F2F2] overflow-hidden relative flex flex-col">
+      <HudNavigation {...sharedProps} />
+      <MapStage {...sharedProps} />
+      <ControlDock {...sharedProps} />
+      
+      {/* DRAWER UI */}
+      <div className={`absolute bottom-0 left-0 w-full bg-[#0D3A3B]/95 backdrop-blur-xl border-t border-white/10 transition-all duration-500 z-50 ${drawerExpanded ? 'h-64' : 'h-0'} overflow-hidden`}>
+        <div className="p-6">
+          <h2 className="text-[#CCFF00] font-black uppercase text-xs tracking-widest mb-2">Telemetry Data</h2>
+          <div className="text-white/60 font-mono text-xs">
+            {activeCaptureGateway ? "Capture Active..." : "System Idle - Awaiting Field Input"}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
