@@ -1,10 +1,12 @@
 // src/components/VibeTheme.ts
+
 export const VIBE_COLORS = {
-  canvas: '#0D3A3B',
-  glass: '#1F5A5B',
-  cta: '#F05A28',
-  accent: '#CCFF00',
-  text: '#E6F2F2',
+  canvas: '#0D3A3B',  // vibe-dark
+  glass: '#1F5A5B',   // vibe-teal
+  cta: '#F05A28',     // vibe-orange
+  accent: '#CCFF00',  // vibe-lime
+  text: '#E6F2F2',    // vibe-gray
+  red: '#EF4444',     // vibe-red
 };
 
 export const VIBE_SHADOWS = {

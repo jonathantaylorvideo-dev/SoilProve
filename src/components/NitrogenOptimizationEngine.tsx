@@ -6,12 +6,17 @@ import { ControlDock } from './ControlDock';
 
 export const NitrogenOptimizationEngine: React.FC = () => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [currentRole] = useState<'Administrator' | 'Farm Manager' | 'Farm Hand' | 'Stakeholder'>('Farm Manager');
+  const [currentRole, setCurrentRole] = useState<'Administrator' | 'Farm Manager' | 'Farm Hand' | 'Stakeholder'>('Farm Manager');
   const [isOnline, setIsOnline] = useState(true);
   const [drawerExpanded, setDrawerExpanded] = useState(false);
   const [activeCaptureGateway, setActiveCaptureGateway] = useState(false);
   const [selectedPin, setSelectedPin] = useState(null);
   const [fieldId] = useState('FIELD-CORN-BELT-04');
+  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [cachedLogsCount] = useState(2);
+  const [signalPrecision] = useState(4);
+  const [targetPrecision] = useState(10);
+  const [uploadDurationSeconds] = useState(8);
 
   const mapPins = [
     { id: 'PIN-01', lat_offset: '35%', lng_offset: '42%', agronomic_issue: 'Nutrient Deficiency' },
@@ -36,7 +41,8 @@ export const NitrogenOptimizationEngine: React.FC = () => {
 
   const sharedProps = {
     mousePos, currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
-    setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline, 
+    setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline,
+    setShowRoleModal, cachedLogsCount, signalPrecision, targetPrecision, uploadDurationSeconds,
     getAvatarPath, getPinIconPath, mapPins, fieldId, handleGlobalHomeDismissal
   };
 
