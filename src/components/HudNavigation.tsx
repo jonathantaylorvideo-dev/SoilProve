@@ -31,7 +31,7 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
   const isCellReceptionStalled = uploadDurationSeconds > 30;
 
   return (
-    <nav className={`w-full h-14 ${GLASS_STYLE} flex flex-row items-center justify-between px-2 z-40 flex-nowrap shrink-0 ${VIBE_SHADOWS.glass} hover:border-white/20 transition-all duration-300`}>
+    <nav className={`w-full h-14 ${GLASS_STYLE} relative flex flex-row items-center justify-between px-2 z-40 flex-nowrap shrink-0 ${VIBE_SHADOWS.glass} hover:border-white/20 transition-all duration-300`}>
       
       {/* LEFT MODULE: Persona Selection Configuration */}
       <div className="flex items-center gap-2 flex-nowrap shrink-0">
@@ -83,13 +83,13 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
         </button>
       </div>
 
-      {/* CORE IDENTITY CENTERPIECE NODE */}
-      <div className="flex items-center justify-center shrink-0">
+      {/* CORE IDENTITY CENTERPIECE NODE — absolutely centered */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
         <img 
           src={getAvatarPath(currentRole)}
           alt="Admin Profile Context avatar"
           onClick={() => setShowRoleModal(true)}
-          className="w-10 h-10 rounded-full border-2 border-[#CCFF00] object-cover cursor-pointer shadow-[0_8px_32px_0_rgba(13,58,59,0.37)] hover:scale-105 transition-transform"
+          className="w-20 h-20 rounded-full border-2 border-[#CCFF00] object-cover cursor-pointer shadow-[0_8px_32px_0_rgba(13,58,59,0.37)] hover:scale-105 transition-transform"
         />
       </div>
 
