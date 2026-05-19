@@ -68,12 +68,28 @@ export const NitrogenOptimizationEngine: React.FC = () => {
     calculatedMrtnRate: 142, realizedSavingsPerAcre: 18,
   };
 
+  // Background moves the most — deepest parallax layer
+  const bgX = parallel.nx * 30;
+  const bgY = parallel.ny * 20;
+
   return (
     <div
-      className="w-full h-screen bg-[#0D3A3B] bg-[url('/vibe-hud-bg.png')] bg-cover bg-center text-[#E6F2F2] overflow-hidden relative flex flex-col"
+      className="w-full h-screen bg-[#0D3A3B] text-[#E6F2F2] overflow-hidden relative flex flex-col"
       onMouseMove={handleMouseMove}
       style={{ perspective: '1200px' }}
     >
+      {/* BACKGROUND — deepest layer, moves the most */}
+      <div
+        className="absolute bg-[url('/vibe-hud-bg.png')] bg-cover bg-center pointer-events-none"
+        style={{
+          inset: '-40px',
+          transform: `translateX(${bgX}px) translateY(${bgY}px)`,
+          transition: 'transform 0.12s ease-out',
+          willChange: 'transform',
+          zIndex: 0,
+        }}
+      />
+
       <HudNavigation {...sharedProps} />
       <MapStage {...sharedProps} />
       <ControlDock {...sharedProps} />
