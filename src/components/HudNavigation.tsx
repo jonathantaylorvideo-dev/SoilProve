@@ -84,7 +84,7 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
       </div>
 
       {/* CORE IDENTITY CENTERPIECE NODE — absolutely centered */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+      <div className="absolute left-1/2 top-2 -translate-x-1/2 pointer-events-auto">
         <img 
           src={getAvatarPath(currentRole)}
           alt="Admin Profile Context avatar"
