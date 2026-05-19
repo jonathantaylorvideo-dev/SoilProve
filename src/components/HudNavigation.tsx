@@ -3,19 +3,20 @@ import React from 'react';
 import { VIBE_SHADOWS, GLASS_STYLE } from './VibeTheme';
 
 interface HudNavigationProps {
+  parallel: { nx: number; ny: number };
   currentRole: 'Administrator' | 'Farm Manager' | 'Farm Hand' | 'Stakeholder';
   isOnline: boolean;
   cachedLogsCount: number;
   setShowRoleModal: (show: boolean) => void;
   setIsOnline: (online: boolean) => void;
   getAvatarPath: (role: string) => string;
-  // Network Telemetry constraints matching specific platform criteria
-  signalPrecision: number;       // e.g., meters of accuracy
-  targetPrecision: number;       // boundary floor threshold
-  uploadDurationSeconds: number; // current network latency trace
+  signalPrecision: number;
+  targetPrecision: number;
+  uploadDurationSeconds: number;
 }
 
 export const HudNavigation: React.FC<HudNavigationProps> = ({
+  parallel,
   currentRole,
   isOnline,
   cachedLogsCount,
@@ -26,12 +27,30 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
   targetPrecision,
   uploadDurationSeconds
 }) => {
-  
+  const { nx = 0, ny = 0 } = parallel ?? {};
   const isSatelliteDegraded = signalPrecision > targetPrecision;
   const isCellReceptionStalled = uploadDurationSeconds > 30;
 
+  // Nav is shallowest layer — very subtle tilt, slight vertical drift
+  const navTransform = `rotateX(${ny * -1}deg) rotateY(${nx * 0.8}deg) translateY(${ny * 3}px)`;
+  const shadowX = nx * -14;
+  const shadowY = ny * -14;
+  const navShadow = `${shadowX}px ${shadowY}px 32px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    inset 1px 0 0 rgba(255,255,255,0.06),
+    inset -1px 0 0 rgba(0,0,0,0.2)`;
+
   return (
-    <nav className={`w-full h-14 ${GLASS_STYLE} relative flex flex-row items-center justify-between px-2 z-40 flex-nowrap shrink-0 ${VIBE_SHADOWS.glass} hover:border-white/20 transition-all duration-300`}>
+    <nav
+      className={`w-full h-14 ${GLASS_STYLE} relative flex flex-row items-center justify-between px-2 z-40 flex-nowrap shrink-0 hover:border-white/20 transition-colors duration-300`}
+      style={{
+        transform: navTransform,
+        boxShadow: navShadow,
+        transition: 'transform 0.1s ease-out, box-shadow 0.1s ease-out',
+        willChange: 'transform',
+      }}
+    >
       
       {/* LEFT MODULE: Persona Selection Configuration */}
       <div className="flex items-center gap-2 flex-nowrap shrink-0">

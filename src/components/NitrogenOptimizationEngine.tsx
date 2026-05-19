@@ -1,11 +1,23 @@
 // src/components/NitrogenOptimizationEngine.tsx
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { HudNavigation } from './HudNavigation';
 import { MapStage } from './MapStage';
 import { ControlDock } from './ControlDock';
 
 export const NitrogenOptimizationEngine: React.FC = () => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  // Normalized mouse position: -1 (top-left) to +1 (bottom-right)
+  const [parallel, setParallax] = useState({ nx: 0, ny: 0 });
+  const rafRef = useRef<number | null>(null);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;   // -1 → +1
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;  // -1 → +1
+      setParallax({ nx, ny });
+    });
+  }, []);
+
   const [currentRole, setCurrentRole] = useState<'Administrator' | 'Farm Manager' | 'Farm Hand' | 'Stakeholder'>('Farm Manager');
   const [isOnline, setIsOnline] = useState(true);
   const [drawerExpanded, setDrawerExpanded] = useState(false);
@@ -33,6 +45,7 @@ export const NitrogenOptimizationEngine: React.FC = () => {
     };
     return `/avatars/${map[role] ?? 'manager'}.png`;
   };
+
   const getPinIconPath = (issue: string) => {
     switch (issue) {
       case 'Nutrient Deficiency': return '/icons/pin-critical-nitrogen.png';
@@ -48,18 +61,23 @@ export const NitrogenOptimizationEngine: React.FC = () => {
   };
 
   const sharedProps = {
-    mousePos, currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
+    parallel, currentRole, isOnline, drawerExpanded, activeCaptureGateway, selectedPin,
     setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline,
     setShowRoleModal, cachedLogsCount, signalPrecision, targetPrecision, uploadDurationSeconds,
-    getAvatarPath, getPinIconPath, mapPins, fieldId, handleGlobalHomeDismissal
+    getAvatarPath, getPinIconPath, mapPins, fieldId, handleGlobalHomeDismissal,
+    calculatedMrtnRate: 142, realizedSavingsPerAcre: 18,
   };
 
   return (
-    <div className="w-full h-screen bg-[#0D3A3B] bg-[url('/vibe-hud-bg.png')] bg-cover bg-center text-[#E6F2F2] overflow-hidden relative flex flex-col">
+    <div
+      className="w-full h-screen bg-[#0D3A3B] bg-[url('/vibe-hud-bg.png')] bg-cover bg-center text-[#E6F2F2] overflow-hidden relative flex flex-col"
+      onMouseMove={handleMouseMove}
+      style={{ perspective: '1200px' }}
+    >
       <HudNavigation {...sharedProps} />
       <MapStage {...sharedProps} />
       <ControlDock {...sharedProps} />
-      
+
       {/* DRAWER UI */}
       <div className={`absolute bottom-0 left-0 w-full bg-[#0D3A3B]/95 backdrop-blur-xl border-t border-white/10 transition-all duration-500 z-50 ${drawerExpanded ? 'h-64' : 'h-0'} overflow-hidden`}>
         <div className="p-6">
