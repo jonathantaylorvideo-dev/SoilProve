@@ -79,20 +79,8 @@ export const ControlDock: React.FC<ControlDockProps> = ({
       {/* CORE 3-SLOT CONTROL MATRIX */}
       <div className="w-full grid grid-cols-3 items-center px-3 py-2 gap-2">
 
-        {/* LEFT — Home + Telemetry Drawer Toggle */}
+        {/* LEFT — Telemetry Drawer Toggle */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleGlobalHomeDismissal}
-            className="w-11 h-11 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center active:scale-95 hover:bg-white/10 transition-all min-h-[44px] min-w-[44px]"
-            style={{ boxShadow: panelShadow }}
-            title="Home"
-          >
-            <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#E6F2F2]">
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-            </svg>
-          </button>
-
           <button
             type="button"
             onClick={() => { setDrawerExpanded(!drawerExpanded); setActiveCaptureGateway(false); }}

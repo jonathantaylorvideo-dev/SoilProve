@@ -58,29 +58,8 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
         willChange: 'transform',
       }}
     >
-      {/* LEFT — Admin Profile Badge + Telemetry Indicators */}
+      {/* LEFT — Telemetry Indicators */}
       <div className="flex items-center gap-2 flex-nowrap shrink-0">
-
-        {/* AD Profile Badge */}
-        <button
-          type="button"
-          onClick={() => setShowRoleModal(true)}
-          className="flex items-center gap-2 active:scale-95 transition-all"
-        >
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-mono font-black text-sm text-[#CCFF00]"
-            style={{ border: '2px solid #CCFF00', background: 'rgba(0,0,0,0.35)' }}
-          >
-            {currentRole === 'Administrator' ? 'AD'
-              : currentRole === 'Farm Manager' ? 'FM'
-              : currentRole === 'Farm Hand' ? 'FH'
-              : 'SK'}
-          </div>
-          <div className="hidden sm:flex flex-col text-left leading-none">
-            <span className="text-xxs font-black text-[#CCFF00] uppercase tracking-widest">Persona</span>
-            <span className="text-xs font-black text-[#E6F2F2] font-mono tracking-tight uppercase">{currentRole}</span>
-          </div>
-        </button>
 
         {/* Satellite Telemetry Node */}
         <div className="relative w-9 h-9 bg-black/30 border border-white/5 rounded-xl flex items-center justify-center shrink-0">
@@ -133,12 +112,13 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
         </button>
       </div>
 
-      {/* CENTER — Avatar Centerpiece (absolutely positioned, decorative only) */}
-      <div className="absolute left-1/2 top-2 -translate-x-1/2 pointer-events-none z-50">
+      {/* CENTER — Avatar Centerpiece — click to switch role */}
+      <div className="absolute left-1/2 top-2 -translate-x-1/2 pointer-events-auto z-50">
         <img
           src={getAvatarPath(currentRole)}
           alt="Profile avatar"
-          className="w-20 h-20 rounded-full border-2 border-[#CCFF00] object-cover shadow-[0_8px_32px_0_rgba(13,58,59,0.37)]"
+          onClick={() => setShowRoleModal(true)}
+          className="w-20 h-20 rounded-full border-2 border-[#CCFF00] object-cover cursor-pointer shadow-[0_8px_32px_0_rgba(13,58,59,0.37)] hover:scale-105 transition-transform"
         />
       </div>
 
