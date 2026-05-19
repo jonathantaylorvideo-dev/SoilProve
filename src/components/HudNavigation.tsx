@@ -133,33 +133,25 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
         </button>
       </div>
 
-      {/* CENTER — Avatar Centerpiece (absolutely positioned) */}
-      <div className="absolute left-1/2 top-2 -translate-x-1/2 pointer-events-auto z-50">
+      {/* CENTER — Avatar Centerpiece (absolutely positioned, decorative only) */}
+      <div className="absolute left-1/2 top-2 -translate-x-1/2 pointer-events-none z-50">
         <img
           src={getAvatarPath(currentRole)}
           alt="Profile avatar"
-          onClick={() => setShowRoleModal(true)}
-          className="w-20 h-20 rounded-full border-2 border-[#CCFF00] object-cover cursor-pointer shadow-[0_8px_32px_0_rgba(13,58,59,0.37)] hover:scale-105 transition-transform"
+          className="w-20 h-20 rounded-full border-2 border-[#CCFF00] object-cover shadow-[0_8px_32px_0_rgba(13,58,59,0.37)]"
         />
       </div>
 
       {/* RIGHT — Battery + Settings Engine */}
       <div className="flex items-center gap-2 shrink-0 flex-nowrap">
 
-        {/* Horizontal Battery Container */}
+        {/* Battery — compact pill */}
         <div
-          className="flex items-center gap-2 bg-black/30 border border-white/10 rounded-xl px-2.5 py-1.5"
+          className="flex items-center gap-1.5 bg-black/30 border border-white/10 rounded-xl px-2 py-1.5"
           style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
-          <div className="relative w-14 h-3 rounded-sm border border-white/20 overflow-hidden bg-black/40">
-            <div
-              className="absolute inset-y-0 left-0 rounded-sm transition-all duration-500"
-              style={{ width: `${batteryFill}%`, background: batteryColor }}
-            />
-          </div>
-          <span className="font-mono font-black text-xxs text-[#E6F2F2] leading-none">{batteryFill}%</span>
-          {/* Battery terminal nub */}
-          <div className="w-1 h-2 rounded-r bg-white/20 -ml-1" />
+          <span className="text-sm leading-none">🔋</span>
+          <span className="font-mono font-black text-xs leading-none" style={{ color: batteryColor }}>{batteryFill}%</span>
         </div>
 
         {/* Settings Engine Button */}

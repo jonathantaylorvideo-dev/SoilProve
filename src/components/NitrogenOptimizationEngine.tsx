@@ -112,22 +112,6 @@ export const NitrogenOptimizationEngine: React.FC = () => {
         </div>
       </div>
 
-      {/* PERSISTENT HOME BUTTON — floats above every drawer/modal */}
-      <button
-        onClick={handleGlobalHomeDismissal}
-        title="Return home"
-        className="fixed bottom-6 right-4 z-[9999] w-11 h-11 rounded-full flex items-center justify-center active:scale-90 transition-all duration-150"
-        style={{
-          background: 'rgba(13,58,59,0.85)',
-          backdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255,255,255,0.15)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.3)',
-        }}
-      >
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#E6F2F2]">
-          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-        </svg>
-      </button>
     </div>
   );
 };
