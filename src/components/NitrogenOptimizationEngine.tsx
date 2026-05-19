@@ -24,7 +24,15 @@ export const NitrogenOptimizationEngine: React.FC = () => {
     { id: 'PIN-03', lat_offset: '22%', lng_offset: '78%', agronomic_issue: 'General Info' }
   ];
 
-  const getAvatarPath = (role: string) => `/avatars/${role.toLowerCase().replace(' ', '')}.png`;
+  const getAvatarPath = (role: string) => {
+    const map: Record<string, string> = {
+      'Administrator': 'admin',
+      'Farm Manager': 'manager',
+      'Farm Hand': 'hand',
+      'Stakeholder': 'stakeholder',
+    };
+    return `/avatars/${map[role] ?? 'manager'}.png`;
+  };
   const getPinIconPath = (issue: string) => {
     switch (issue) {
       case 'Nutrient Deficiency': return '/icons/pin-critical-nitrogen.png';
