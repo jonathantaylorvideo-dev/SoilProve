@@ -23,13 +23,9 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   calculatedMrtnRate,
   realizedSavingsPerAcre
 }) => {
-  const { nx = 0, ny = 0 } = parallel ?? {};
-
-  // Dock is the deepest foreground layer — counter-moves slightly against the map
-  const dockTransform = `rotateX(${ny * 1.2}deg) rotateY(${nx * -0.8}deg) translateX(${nx * -4}px) translateY(${ny * -3}px)`;
-  const shadowX = nx * -16;
-  const shadowY = ny * -16;
-  const dockShadow = `${shadowX}px ${shadowY}px 36px rgba(0,0,0,0.5),
+  // No transform on the full-width dock — tilting a full-width bar exposes edges.
+  // Keep only the static bevel shadow.
+  const dockShadow = `0px -4px 36px rgba(0,0,0,0.5),
     inset 0 1px 0 rgba(255,255,255,0.12),
     inset 0 -1px 0 rgba(0,0,0,0.3),
     inset 1px 0 0 rgba(255,255,255,0.06),
@@ -41,12 +37,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   return (
     <footer
       className={`w-full ${GLASS_STYLE} border-t border-white/10 px-0 py-2 pb-safe z-40 shrink-0 relative`}
-      style={{
-        transform: dockTransform,
-        boxShadow: dockShadow,
-        transition: 'transform 0.1s ease-out, box-shadow 0.1s ease-out',
-        willChange: 'transform',
-      }}
+      style={{ boxShadow: dockShadow }}
     >
       {/* COMPACT STATS STRIP */}
       {!drawerExpanded && !activeCaptureGateway && (
@@ -102,7 +93,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
             style={{
               boxShadow: activeCaptureGateway
                 ? `0 0 24px rgba(220,38,38,0.5), inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -1px 0 rgba(0,0,0,0.3)`
-                : `${shadowX * 0.5}px ${shadowY * 0.5}px 28px rgba(0,0,0,0.5), 0 0 20px rgba(52,211,153,0.25), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.2)`,
+                : `0px 8px 28px rgba(0,0,0,0.5), 0 0 20px rgba(52,211,153,0.25), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.2)`,
             }}
           >
             {activeCaptureGateway ? '✕' : '+'}
