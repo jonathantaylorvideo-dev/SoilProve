@@ -46,11 +46,8 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
           <span className="text-xxs font-black text-[#CCFF00] uppercase tracking-widest leading-none">Persona</span>
           <span className="text-xs font-black text-[#E6F2F2] font-mono tracking-tighter uppercase">{currentRole}</span>
         </div>
-      </div>
 
-      {/* CENTER-LEFT MODULE: Hardware / Environmental Reception Arrays */}
-      <div className="flex items-center gap-3 shrink-0 flex-nowrap">
-        {/* Satellite Signal Indicator Layer */}
+        {/* Satellite Signal Indicator */}
         <div className="relative w-9 h-9 bg-black/30 border border-white/5 rounded-xl flex items-center justify-center">
           <span className="text-sm font-mono text-[#E6F2F2]">🛰️</span>
           {isSatelliteDegraded && (
@@ -60,7 +57,7 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
           )}
         </div>
 
-        {/* Cell Reception Status Indicator Layer */}
+        {/* Cell Reception Indicator */}
         <div className="relative w-9 h-9 bg-black/30 border border-white/5 rounded-xl flex items-center justify-center">
           <span className="text-sm font-mono text-[#E6F2F2]">📶</span>
           {isCellReceptionStalled && (
@@ -70,7 +67,7 @@ export const HudNavigation: React.FC<HudNavigationProps> = ({
           )}
         </div>
 
-        {/* Connectivity Toggle Trigger */}
+        {/* Connectivity Toggle */}
         <button
           type="button"
           onClick={() => setIsOnline(!isOnline)}
