@@ -39,9 +39,28 @@ export const ControlDock: React.FC<ControlDockProps> = ({
       className={`w-full ${GLASS_STYLE} border-t border-white/10 z-40 shrink-0`}
       style={{ boxShadow: dockShadow }}
     >
+      {/* CAPTURE BUTTON — sits above Savings Recovered */}
+      <div className="flex justify-center mt-2 mb-1">
+        <button
+          type="button"
+          onClick={() => { setActiveCaptureGateway(!activeCaptureGateway); setDrawerExpanded(false); }}
+          className="h-9 px-6 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all duration-150 border border-white/10"
+          style={{
+            background: activeCaptureGateway ? '#0D3A3B' : '#1F5A5B',
+            color: activeCaptureGateway ? '#ef4444' : '#E6F2F2',
+            boxShadow: activeCaptureGateway
+              ? 'inset 0 1px 0 rgba(255,255,255,0.08), 0 0 16px rgba(239,68,68,0.2)'
+              : 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.3)',
+          }}
+        >
+          <span className="text-base font-black leading-none">{activeCaptureGateway ? '✕' : '+'}</span>
+          <span>{activeCaptureGateway ? 'Cancel' : 'Capture'}</span>
+        </button>
+      </div>
+
       {/* FINANCIAL READOUT STRIP */}
       <div
-        className="mx-3 mt-2 grid grid-cols-3 gap-2 bg-black/40 px-3 py-2 rounded-xl border border-white/5 font-mono"
+        className="mx-3 grid grid-cols-3 gap-2 bg-black/40 px-3 py-2 rounded-xl border border-white/5 font-mono"
         style={{ boxShadow: panelShadow }}
       >
         {/* Traditional Spend */}
@@ -122,27 +141,8 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           </div>
         </div>
 
-        {/* RIGHT — Capture CTA */}
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => { setActiveCaptureGateway(!activeCaptureGateway); setDrawerExpanded(false); }}
-            className={`h-11 px-5 rounded-xl border-2 font-black text-sm uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all duration-150 min-h-[44px] ${
-              activeCaptureGateway
-                ? 'border-red-400 text-white'
-                : 'border-[#F05A28] text-white hover:brightness-110'
-            }`}
-            style={{
-              background: activeCaptureGateway ? '#dc2626' : '#F05A28',
-              boxShadow: activeCaptureGateway
-                ? '0 0 24px rgba(220,38,38,0.5), inset 0 1px 0 rgba(255,255,255,0.2)'
-                : '0 4px 20px rgba(240,90,40,0.45), inset 0 1px 0 rgba(255,255,255,0.25)',
-            }}
-          >
-            <span className="text-lg font-black leading-none">{activeCaptureGateway ? '✕' : '+'}</span>
-            <span className="hidden sm:inline">{activeCaptureGateway ? 'Cancel' : 'Capture'}</span>
-          </button>
-        </div>
+        {/* RIGHT — empty slot */}
+        <div />
 
       </div>
     </footer>
