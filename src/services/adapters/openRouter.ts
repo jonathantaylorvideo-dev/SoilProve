@@ -7,7 +7,16 @@ export async function fetchOpenRouter(prompt: string): Promise<string> {
     },
     body: JSON.stringify({
       model: "anthropic/claude-3-5-sonnet",
-      messages: [{ role: "user", content: prompt }]
+      messages: [
+        {
+          role: "system",
+          content: "You are a strict data-only API. You must return ONLY a raw JSON object matching the requested schema. No conversational filler, no markdown formatting (like ```json), and no introductory text."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ]
     }),
   });
 
