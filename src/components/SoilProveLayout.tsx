@@ -6,6 +6,7 @@
 
       const SoilProveLayout: React.FC = () => {
         const [showReport, setShowReport] = useState(false);
+        const [prompt, setPrompt] = useState('');
 
         return (
           <div className="relative w-screen h-screen overflow-hidden bg-[#0D3A3B]">
@@ -37,7 +38,7 @@
 
             {/* --- LAYER 3: Command Dock --- */}
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm">
-              <FloatingCommandDock />
+              <FloatingCommandDock onTranscription={(text) => setPrompt(text)} />
             </div>
 
           </div>
