@@ -7,14 +7,17 @@ import { validateFieldReport, FieldReport } from './schemaValidator';
  * Toggles between Local (Ollama) and Cloud (OpenRouter) providers.
  */
 export async function getAIResponse(prompt: string): Promise<FieldReport> {
-  // Check the environment variable for provider toggle
-  const useLocal = import.meta.env.VITE_USE_LOCAL === 'true';
+  // DEMO MODE: Local Ollama path bypassed — cloud route forced.
+  // const useLocal = import.meta.env.VITE_USE_LOCAL === 'true';
+
+  console.log('Orchestrator: Routing to Cloud-Verified Path...');
 
   try {
-    // Select the provider based on the environment toggle
-    const rawResponse = useLocal 
-      ? await fetchOllama(prompt) 
-      : await fetchOpenRouter(prompt);
+    // Forced to OpenRouter for demo — Ollama path commented out.
+    // const rawResponse = useLocal
+    //   ? await fetchOllama(prompt)
+    //   : await fetchOpenRouter(prompt);
+    const rawResponse = await fetchOpenRouter(prompt);
 
     // Pass raw output through the validation gatekeeper
     return validateFieldReport(rawResponse);
