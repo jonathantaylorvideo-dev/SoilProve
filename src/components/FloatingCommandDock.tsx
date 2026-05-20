@@ -30,8 +30,7 @@ const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscripti
     // 2. Capture the speech and send it up
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
-      console.log("Recognized:", transcript);
-      onTranscription(transcript); 
+      onTranscription(transcript);
       setIsRecording(false);
     };
 
