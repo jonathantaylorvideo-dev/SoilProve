@@ -1,11 +1,12 @@
 import React from 'react';
+import { FieldReport } from '../services/schemaValidator';
 
-// Added an optional 'onClose' prop to trigger dismissal
 interface CardProps {
+  reportData: FieldReport;
   onClose?: () => void;
 }
 
-const FertilizationReportCard: React.FC<CardProps> = ({ onClose }) => {
+const FertilizationReportCard: React.FC<CardProps> = ({ reportData, onClose }) => {
   return (
     // Updated container: Slide-up animation, pinned to bottom on small screens
     <div className="absolute inset-x-0 bottom-0 z-50 bg-[#0D3A3B]/95 backdrop-blur-md rounded-t-2xl shadow-2xl border-t border-white/10 p-4 flex flex-col gap-4 font-mono text-white animate-slide-up md:absolute md:top-24 md:right-6 md:w-full md:max-w-md md:rounded-xl">
@@ -25,18 +26,18 @@ const FertilizationReportCard: React.FC<CardProps> = ({ onClose }) => {
       <div className="flex gap-2">
         <div className="bg-[#1F5A5B]/60 p-3 rounded-lg flex-1">
           <p className="text-[10px] text-white/50 uppercase">Target</p>
-          <p className="text-sm font-bold text-[#CCFF00]">160lbs N-Input</p>
+          <p className="text-sm font-bold text-[#CCFF00]">{reportData.nitrogenlbs}lbs N-Input</p>
         </div>
         <div className="bg-[#CCFF00]/10 p-3 rounded-lg flex-1 border border-[#CCFF00]/20">
           <p className="text-[10px] text-[#CCFF00]/70 uppercase">Saved</p>
-          <strong className="text-sm font-black text-[#CCFF00]">$22.50/Acre</strong>
+          <strong className="text-sm font-black text-[#CCFF00]">${reportData.savings}/Acre</strong>
         </div>
       </div>
 
       {/* Section B: Validation (Collapsible if needed) */}
       <div className="text-[10px] md:text-sm text-white/80 space-y-2">
-        <p className="font-bold uppercase text-green-400">✅ High Confidence</p>
-        <p className="leading-tight">Peer Data: 3 neighbors reduced N by 20% w/o yield loss.</p>
+        <p className="font-bold uppercase text-green-400">✅ {reportData.confidence}</p>
+        <p className="leading-tight">Peer Data: {reportData.peerData}</p>
       </div>
 
       {/* Action Button (Stays 48px height) */}

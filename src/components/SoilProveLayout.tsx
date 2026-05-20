@@ -1,17 +1,18 @@
       import React, { useState, useEffect } from 'react';
       import { getAIResponse } from '../services/llmAdapter';
+      import { FieldReport } from '../services/schemaValidator';
       import { MapContainer, TileLayer } from 'react-leaflet';
       import 'leaflet/dist/leaflet.css';
       import FloatingCommandDock from './FloatingCommandDock';
       import FertilizationReportCard from './FertilizationReportCard';
 
       const SoilProveLayout: React.FC = () => {
-        const [showReport, setShowReport] = useState(false);
         const [prompt, setPrompt] = useState('');
+        const [reportData, setReportData] = useState<FieldReport | null>(null);
 
         useEffect(() => {
           if (!prompt) return;
-          getAIResponse(prompt);
+          getAIResponse(prompt).then((result) => setReportData(result));
         }, [prompt]);
 
         return (
@@ -31,14 +32,14 @@
               </h1>
             </div>
 
-            {/* --- LAYER 2: Dynamic Overlay (Report Sheet) --- */}
-            {showReport && (
+            {/* --- LAYER 2: Dynamic Overlay (Report Sheet) — only renders when AI result is ready --- */}
+            {reportData !== null && (
               <>
-                <div 
-                  className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm transition-all" 
-                  onClick={() => setShowReport(false)}
+                <div
+                  className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm transition-all"
+                  onClick={() => setReportData(null)}
                 ></div>
-                <FertilizationReportCard onClose={() => setShowReport(false)} />
+                <FertilizationReportCard reportData={reportData} onClose={() => setReportData(null)} />
               </>
             )}
 
