@@ -1,4 +1,5 @@
-      import React, { useState } from 'react';
+      import React, { useState, useEffect } from 'react';
+      import { getAIResponse } from '../services/llmAdapter';
       import { MapContainer, TileLayer } from 'react-leaflet';
       import 'leaflet/dist/leaflet.css';
       import FloatingCommandDock from './FloatingCommandDock';
@@ -7,6 +8,11 @@
       const SoilProveLayout: React.FC = () => {
         const [showReport, setShowReport] = useState(false);
         const [prompt, setPrompt] = useState('');
+
+        useEffect(() => {
+          if (!prompt) return;
+          getAIResponse(prompt);
+        }, [prompt]);
 
         return (
           <div className="relative w-screen h-screen overflow-hidden bg-[#0D3A3B]">
