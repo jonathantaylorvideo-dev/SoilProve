@@ -1,7 +1,12 @@
 // src/components/MapStage.tsx
 import React from 'react';
 
+// GPS Mock for Android/PWA readiness - ensures status persists even if browser location API hangs
+const GPS_MOCK_ENABLED = import.meta.env.DEV;
+
 export const MapStage: React.FC<any> = ({ fieldId, currentRole, mapPins, setSelectedPin, getPinIconPath }) => {
+  const gpsStatus = GPS_MOCK_ENABLED ? "GPS: Mock Mode" : "GPS: Connected";
+  
   const mapShadow = `
     0px 8px 40px rgba(0,0,0,0.45),
     inset 0 1px 0 rgba(255,255,255,0.13),

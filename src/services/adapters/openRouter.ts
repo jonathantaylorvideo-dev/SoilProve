@@ -1,10 +1,44 @@
-export async function fetchOpenRouter(prompt: string): Promise<string> {
+export async function fetchOpenRouter(prompt: string, customSystemPrompt?: string): Promise<string> {
   // Validate API key exists
   const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
   
   if (!apiKey) {
     throw new Error("VITE_OPENROUTER_API_KEY is not configured. Please add it to your .env file.");
   }
+
+  // Use custom system prompt if provided, otherwise use default
+  const systemPrompt = customSystemPrompt || `You are a strict data-only API for agricultural field analysis. You must return ONLY a raw JSON object matching this exact schema:
+
+{
+  "nitrogenlbs": number,
+  "confidence": string,
+  "peerData": string,
+  "historicalData": string,
+  "savings": number,
+  "rationale": string (explain the "why" behind the recommendations),
+  "geoPayload": {
+    "gps": {
+      "lat": number (between -90 and 90),
+      "lng": number (between -180 and 180)
+    },
+    "timestamp": string (ISO 8601 format),
+    "media": [
+      {
+        "type": "image" | "video" | "audio",
+        "url": string,
+        "playbackUrl": string (optional)
+      }
+    ],
+    "gridZone": string (e.g., "15T")
+  }
+}
+
+CRITICAL RULES:
+- Return ONLY the raw JSON object
+- No conversational filler, no markdown formatting (like \`\`\`json), no introductory text
+- All numeric values must be positive
+- GPS coordinates must be valid (lat: -90 to 90, lng: -180 to 180)
+- Every response MUST include the geoPayload with time, place, and media context`;
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -13,11 +47,11 @@ export async function fetchOpenRouter(prompt: string): Promise<string> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "anthropic/claude-3-5-sonnet",
+      model: "openai/gpt-3.5-turbo",
       messages: [
         {
           role: "system",
-          content: "You are a strict data-only API. You must return ONLY a raw JSON object matching the requested schema. No conversational filler, no markdown formatting (like ```json), and no introductory text."
+          content: systemPrompt
         },
         {
           role: "user",

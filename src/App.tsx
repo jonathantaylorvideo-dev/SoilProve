@@ -1,13 +1,20 @@
-import React from 'react';
-import SoilProveLayout from './components/SoilProveLayout';
-// If you have global CSS (like Tailwind imports), ensure they are still imported here or in main.tsx
-import './index.css'; 
+﻿import React from 'react';
+import SpatialDashboard from './components/SpatialDashboard';
+import { MainCaptureButton } from './components/MainCaptureButton';
+import { useReportStore } from './store/useReportStore';
 
 function App() {
   return (
-    // The layout component handles the full-screen sizing (h-screen w-screen)
-    <SoilProveLayout />
+    <div className="relative w-full h-screen overflow-hidden">
+      <SpatialDashboard />
+      <MainCaptureButton 
+        onCaptureSuccess={(fullReport) => {
+          // Trigger the state and force modal open
+          useReportStore.getState().setViewingReportId(fullReport.id);
+          localStorage.setItem('pending_capture_mode', 'true');
+        }} 
+      />
+    </div>
   );
 }
-
 export default App;

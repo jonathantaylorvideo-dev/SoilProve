@@ -92,13 +92,8 @@ export const ControlDock: React.FC<ControlDockProps> = ({
     </footer>
   );
 };
-4. src/components/DataDrawer.tsx
-This positioning component slots explicitly into the lower left zone, maintaining consistent glassmorphic cardinality when expanded.
 
-TypeScript
-// src/components/DataDrawer.tsx
-import React from 'react';
-import { VIBE_SHADOWS, GLASS_STYLE } from './VibeTheme';
+// DataDrawer Component
 
 interface DataDrawerProps {
   isOpen: boolean;

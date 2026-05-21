@@ -1,19 +1,26 @@
 import React, { useState } from 'react';
 
-// We add a prop so this dock can send the text back to your main UI
 interface FloatingCommandDockProps {
-  onTranscription: (text: string) => void;
+  onTranscription: (text: string, confidence: number) => void;
+  onError?: (message: string) => void;
 }
 
-const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscription }) => {
+const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscription, onError }) => {
   const [isRecording, setIsRecording] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const showErrorToast = (message: string) => {
+    setToastMessage(message);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
+  };
 
   const handleSpeech = () => {
-    // 1. Grab the correct API (using 'any' to bypass strict TypeScript window errors)
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser. Please use Chrome.");
+      showErrorToast("Speech recognition is not supported in this browser. Please use Chrome.");
       return;
     }
 
@@ -22,21 +29,28 @@ const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscripti
     recognition.interimResults = false;
     recognition.lang = 'en-US';
 
-    // UI Feedback: Turn button red when it actually starts listening
     recognition.onstart = () => {
       setIsRecording(true);
     };
 
-    // 2. Capture the speech and send it up
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
-      onTranscription(transcript);
+      const confidence = event.results[0][0].confidence;
+      
+      // TASK 1: Circuit Breaker - Check confidence before processing
+      if (confidence < 0.75) {
+        showErrorToast('⚠️ Please repeat clearly - speech not clear enough');
+        if (onError) onError('Low confidence speech');
+        setIsRecording(false);
+        return;
+      }
+      
+      onTranscription(transcript, confidence);
       setIsRecording(false);
     };
 
-    // Reset UI if there's an error or it finishes
     recognition.onerror = (event: any) => {
-      console.error("Microphone error:", event.error);
+      showErrorToast(`Microphone error: ${event.error}`);
       setIsRecording(false);
     };
 
@@ -44,14 +58,21 @@ const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscripti
       setIsRecording(false);
     };
 
-    // 3. Start listening
     recognition.start();
   };
 
   return (
-    <div className="bg-[#1F5A5B]/85 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 px-6 py-4 flex flex-col items-center justify-center min-w-[320px] w-full max-w-sm">
+    <>
+      {/* Toast Notification */}
+      {showToast && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-red-600 text-white px-6 py-3 rounded-lg shadow-2xl border-2 border-red-400 animate-slide-up">
+          <p className="font-bold text-sm">{toastMessage}</p>
+        </div>
+      )}
 
-      {/* Primary Action Button */}
+      <div className="bg-[#1F5A5B]/85 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 px-6 py-4 flex flex-col items-center justify-center min-w-[320px] w-full max-w-sm">
+
+        {/* Primary Action Button */}
       <button
         type="button"
         className={`w-full rounded-xl min-h-[48px] font-bold text-sm md:text-base flex items-center justify-center gap-2 shadow-lg transition-all duration-150 cursor-pointer ${
@@ -66,15 +87,16 @@ const FloatingCommandDock: React.FC<FloatingCommandDockProps> = ({ onTranscripti
         {isRecording ? 'Listening...' : 'Record Field Telemetry'}
       </button>
 
-      {/* System Status Subtext */}
-      <div className="mt-3 flex items-center gap-1.5">
-        <div className={`w-1.5 h-1.5 rounded-full ${isRecording ? 'bg-red-500 animate-bounce' : 'bg-[#CCFF00] animate-pulse'}`}></div>
-        <span className="text-[10px] text-white/50 font-mono uppercase tracking-widest">
-          {isRecording ? 'Capturing Audio...' : 'A.I. Voice-to-GIS Engine Active'}
-        </span>
-      </div>
+        {/* System Status Subtext */}
+        <div className="mt-3 flex items-center gap-1.5">
+          <div className={`w-1.5 h-1.5 rounded-full ${isRecording ? 'bg-red-500 animate-bounce' : 'bg-[#CCFF00] animate-pulse'}`}></div>
+          <span className="text-[10px] text-white/50 font-mono uppercase tracking-widest">
+            {isRecording ? 'Capturing Audio...' : 'A.I. Voice-to-GIS Engine Active'}
+          </span>
+        </div>
 
-    </div>
+      </div>
+    </>
   );
 };
 
