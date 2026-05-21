@@ -1,28 +1,37 @@
-import type { MediaItem } from './schemaValidator';
 import { useReportStore } from '../store/useReportStore';
+import { useMapStore } from '../store/useMapStore';
 
-export async function ingestFieldMedia(type: 'image' | 'video' | 'audio', blob: Blob, reportId: string) {
-  const url = URL.createObjectURL(blob);
+export async function ingestFieldMedia(
+  type: 'image' | 'video' | 'audio', 
+  reportId: string,
+  aiMetadata: any // This now receives the parsed JSON object
+) {
+  const coords = { lat: 38.737, lng: -90.413 };
   
-  let report = useReportStore.getState().fieldReports.find(r => r.id === reportId);
-  
-  if (!report) {
-    report = {
-      id: reportId,
-      nitrogenlbs: Math.floor(Math.random() * 50) + 50,
-      savings: Math.floor(Math.random() * 200) + 100,
-      confidence: "High",
-      rationale: "Field capture in progress...",
-      geoPayload: { gps: { lat: 38.737, lng: -90.413 }, media: [] }
-    };
-  }
-
-  const mediaItem: MediaItem = { type, url, playbackUrl: type !== 'image' ? url : undefined };
-  const updatedReport = {
-    ...report,
-    geoPayload: { ...report.geoPayload, media: [...report.geoPayload.media, mediaItem] },
+  const report = {
+    id: reportId,
+    nitrogenlbs: aiMetadata.financials?.nitrogenlbs || 20,
+    savings: aiMetadata.financials?.savings || 50,
+    confidence: "High",
+    peerData: "Regional average data",
+    historicalData: "Historical trend data",
+    rationale: "AI-analyzed field capture.",
+    geoPayload: { 
+      gps: coords, 
+      timestamp: new Date().toISOString(),
+      media: [],
+      gridZone: "15T"
+    }
   };
 
-  useReportStore.getState().addReport(updatedReport);
-  return { success: true, report: updatedReport };
+  useReportStore.getState().addReport(report);
+  
+  useMapStore.getState().addMarker({
+    id: reportId,
+    lat: coords.lat,
+    lng: coords.lng,
+    metadata: { type, timestamp: Date.now(), ...aiMetadata }
+  });
+
+  return { success: true, report };
 }

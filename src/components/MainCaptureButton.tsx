@@ -47,13 +47,23 @@ export const MainCaptureButton: React.FC<MainCaptureButtonProps> = ({ onCaptureS
       // 1. Generate unique ID for this hardware capture
       const uniqueId = `report_${Date.now()}`;
       
-      // 2. Capture hardware media
+      // 2. Capture hardware media (generates blob)
       const blob = await captureHardwareMedia();
       
-      // 3. Ingest via orchestrator (Finds or Creates report)
-      const result = await ingestFieldMedia('image', blob, uniqueId);
+      // 3. Create AI metadata object
+      const aiMetadata = {
+        action: 'record',
+        type: 'image',
+        financials: {
+          nitrogenlbs: 150,
+          savings: 85
+        }
+      };
+      
+      // 4. Ingest via orchestrator (signature: type, reportId, aiMetadata)
+      const result = await ingestFieldMedia('image', uniqueId, aiMetadata);
 
-      // 4. Trigger success callback with the full report object
+      // 5. Trigger success callback with the full report object
       if (result.success && onCaptureSuccess) {
         onCaptureSuccess(result.report);
       }

@@ -10,15 +10,15 @@ interface AudioMarker {
 
 interface MapState {
   markers: AudioMarker[];
-  addAudioPin: (lat: number, lng: number, metadata: any) => void;
+  addMarker: (marker: { id: string, lat: number, lng: number, metadata: any }) => void;
   removeOldPins: (durationMs: number) => void;
 }
 
 export const useMapStore = create<MapState>((set) => ({
   markers: [],
-  addAudioPin: (lat, lng, metadata) => 
+  addMarker: (marker) => 
     set((state) => ({
-      markers: [...state.markers, { id: Date.now().toString(), lat, lng, timestamp: Date.now(), metadata }]
+      markers: [...state.markers, { ...marker, timestamp: Date.now() }]
     })),
   removeOldPins: (durationMs) => 
     set((state) => ({

@@ -9,9 +9,10 @@ function App() {
       <SpatialDashboard />
       <MainCaptureButton 
         onCaptureSuccess={(fullReport) => {
-          // Trigger the state and force modal open
+          // 1. Force the capture UI state
+          useReportStore.getState().setCaptureMode(true);
+          // 2. Set viewing ID to open the modal
           useReportStore.getState().setViewingReportId(fullReport.id);
-          localStorage.setItem('pending_capture_mode', 'true');
         }} 
       />
     </div>

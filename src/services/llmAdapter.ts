@@ -1,6 +1,5 @@
-import { fetchOpenRouter } from './adapters/openRouter';
+import { fetchOpenRouter } from './openRouterService';
 import { validateFieldReport, FieldReport } from './schemaValidator';
-import { getCombinedContext, CombinedContext } from './dataOrchestrator';
 
 export interface AIResponse {
   success: boolean;
@@ -44,51 +43,17 @@ export function sanitizeVoiceInput(input: string): string {
 }
 
 /**
- * Build enhanced system prompt with environmental context
- * @param envContext - Combined soil and weather data
- * @returns Enhanced system prompt string
+ * Build system prompt for field report generation
+ * @returns System prompt string
  */
-function buildEnhancedSystemPrompt(envContext?: CombinedContext): string {
-  const basePrompt = `You are an expert agronomic assistant. You will receive voice-transcribed data from farmers in the field.
+function buildSystemPrompt(): string {
+  return `You are an expert agronomic assistant. You will receive voice-transcribed data from farmers in the field.
 
 VOICE INPUT HANDLING:
 - Ignore false starts (e.g., "140... no, 150")
 - Always prioritize the FINAL valid numerical value mentioned
 - Handle conversational speech patterns
-- Extract intent from casual language`;
-
-  // Add environmental context if available
-  let contextSection = '';
-  if (envContext) {
-    contextSection = `
-
-ENVIRONMENTAL CONTEXT (Use this to justify your recommendations):
-${envContext.soil.available ? `
-SOIL DATA:
-- Soil Type: ${envContext.soil.soilType}
-- Texture: ${envContext.soil.texture}
-- Drainage Class: ${envContext.soil.drainage}
-- pH Level: ${envContext.soil.ph}
-- Organic Matter: ${envContext.soil.organicMatter}
-` : '- Soil data unavailable'}
-${envContext.weather.available ? `
-WEATHER DATA (NWS):
-- Current Temperature: ${envContext.weather.temperature}
-- Conditions: ${envContext.weather.conditions}
-- Humidity: ${envContext.weather.humidity}
-- Wind Speed: ${envContext.weather.windSpeed}
-- Forecast: ${envContext.weather.forecast}
-` : '- Weather data unavailable'}
-
-CRITICAL: Your nitrogen prescription MUST be explicitly justified based on:
-1. Soil drainage class (affects nutrient retention)
-2. NWS weather risks (rain = leaching risk, heat = volatilization)
-3. Current field conditions from voice input
-
-Include this justification in the "rationale" field.`;
-  }
-
-  const schemaPrompt = `
+- Extract intent from casual language
 
 OUTPUT SCHEMA:
 You must return ONLY a raw JSON object matching this exact schema:
@@ -99,7 +64,7 @@ You must return ONLY a raw JSON object matching this exact schema:
   "peerData": string,
   "historicalData": string,
   "savings": number,
-  "rationale": string (MUST explain why based on soil drainage and weather risks),
+  "rationale": string,
   "geoPayload": {
     "gps": {
       "lat": number (between -90 and 90),
@@ -122,24 +87,19 @@ CRITICAL RULES:
 - No conversational filler, no markdown formatting (like \`\`\`json), no introductory text
 - All numeric values must be positive
 - GPS coordinates must be valid (lat: -90 to 90, lng: -180 to 180)
-- Every response MUST include the geoPayload with time, place, and media context
-- The "rationale" field MUST reference soil drainage and weather conditions`;
-
-  return basePrompt + contextSection + schemaPrompt;
+- Every response MUST include the geoPayload with time, place, and media context`;
 }
 
 /**
  * Orchestrator: Unified entry point for AI services with confidence guard.
  * Circuit breaker: Rejects low-confidence speech inputs before processing.
- * Enhanced with environmental context and voice sanitization.
+ * Enhanced with voice sanitization.
  */
 export async function getAIResponse(
   prompt: string, 
-  confidenceScore?: number,
-  lat?: number,
-  lng?: number
+  confidenceScore?: number
 ): Promise<AIResponse> {
-  // TASK 1: Strict Circuit Breaker - Kill "Nonsense" Reports
+  // Strict Circuit Breaker - Kill "Nonsense" Reports
   if (confidenceScore !== undefined && confidenceScore < 0.75) {
     return {
       success: false,
@@ -152,16 +112,10 @@ export async function getAIResponse(
     // Sanitize voice input (remove filler words)
     const sanitizedPrompt = sanitizeVoiceInput(prompt);
 
-    // Fetch environmental context if coordinates provided
-    let envContext: CombinedContext | undefined;
-    if (lat !== undefined && lng !== undefined) {
-      envContext = await getCombinedContext(lat, lng);
-    }
+    // Build system prompt
+    const systemPrompt = buildSystemPrompt();
 
-    // Build enhanced system prompt with context
-    const systemPrompt = buildEnhancedSystemPrompt(envContext);
-
-    // Call OpenRouter with enhanced prompt
+    // Call OpenRouter with prompt
     const rawResponse = await fetchOpenRouter(sanitizedPrompt, systemPrompt);
     const validatedReport = validateFieldReport(rawResponse);
     
