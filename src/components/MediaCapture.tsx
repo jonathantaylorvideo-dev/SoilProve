@@ -22,7 +22,6 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
   const [capturedMedia, setCapturedMedia] = useState<MediaItem[]>([]);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -104,7 +103,6 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
       }, 100);
 
       const url = URL.createObjectURL(blob);
-      setPreviewUrl(url);
 
       await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -152,7 +150,6 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
         }, 100);
 
         const url = URL.createObjectURL(blob);
-        setPreviewUrl(url);
 
         await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -213,7 +210,6 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
         }, 100);
 
         const url = URL.createObjectURL(blob);
-        setPreviewUrl(url);
 
         await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -317,8 +313,8 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
 
   // PRODUCTION MODE: Full Hardware Capture UI
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="bg-gray-900 border-2 border-[#CCFF00] rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-vibe-dark/80 backdrop-blur-sm">
+      <div className="bg-vibe-dark border-2 border-vibe-lime rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-white font-bold text-xl">📸 Field Capture</h2>
           <button
@@ -333,9 +329,9 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
           <button
             onClick={() => setMode('still')}
             className={`flex-1 py-2 px-4 rounded font-bold transition-all ${
-              mode === 'still'
-                ? 'bg-[#CCFF00] text-black'
-                : 'bg-gray-800 text-white hover:bg-gray-700'
+              mode === 'still' // Active state
+                ? 'bg-vibe-lime text-vibe-dark'
+                : 'bg-vibe-teal/60 text-white hover:bg-vibe-teal/80' // Inactive state
             }`}
           >
             📷 Still
@@ -343,9 +339,9 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
           <button
             onClick={() => setMode('video')}
             className={`flex-1 py-2 px-4 rounded font-bold transition-all ${
-              mode === 'video'
-                ? 'bg-[#CCFF00] text-black'
-                : 'bg-gray-800 text-white hover:bg-gray-700'
+              mode === 'video' // Active state
+                ? 'bg-vibe-lime text-vibe-dark'
+                : 'bg-vibe-teal/60 text-white hover:bg-vibe-teal/80' // Inactive state
             }`}
           >
             🎥 Video
@@ -353,9 +349,9 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
           <button
             onClick={() => setMode('audio')}
             className={`flex-1 py-2 px-4 rounded font-bold transition-all ${
-              mode === 'audio'
-                ? 'bg-[#CCFF00] text-black'
-                : 'bg-gray-800 text-white hover:bg-gray-700'
+              mode === 'audio' // Active state
+                ? 'bg-vibe-lime text-vibe-dark'
+                : 'bg-vibe-teal/60 text-white hover:bg-vibe-teal/80' // Inactive state
             }`}
           >
             🎤 Audio
@@ -364,7 +360,7 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
 
         {error && (
           <div className="bg-red-900 border border-red-500 text-white p-3 rounded mb-4 text-sm">
-            {error}
+            {error} {/* Error message display */}
           </div>
         )}
 
@@ -385,7 +381,7 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
                 </div>
                 <p className="text-white text-lg">
                   {isRecording ? 'Recording...' : 'Ready to record audio'}
-                </p>
+                </p> {/* Recording status */}
               </div>
             </div>
           )}
@@ -396,7 +392,7 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
           <div className="mb-4">
             <div className="flex justify-between text-sm text-gray-400 mb-1">
               <span>Uploading...</span>
-              <span>{uploadProgress}%</span>
+              <span>{uploadProgress}%</span> {/* Upload progress */}
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2">
               <div
@@ -411,9 +407,9 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
           onClick={handleCapture}
           disabled={isUploading}
           className={`w-full py-4 rounded-lg font-bold text-lg mb-4 transition-all ${
-            isRecording
-              ? 'bg-red-600 hover:bg-red-700 text-white'
-              : 'bg-[#CCFF00] hover:bg-[#B8E600] text-black'
+            isRecording // Recording state
+              ? 'bg-vibe-red hover:bg-vibe-red/80 text-white' // Crimson Red for active recording
+              : 'bg-vibe-lime hover:bg-vibe-lime/80 text-vibe-dark' // Electric Lime for capture
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           {mode === 'still' && '📸 Capture Photo'}
@@ -424,17 +420,17 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
         {capturedMedia.length > 0 && (
           <div className="mb-4">
             <h3 className="text-white font-bold mb-2">Captured Media ({capturedMedia.length})</h3>
-            <div className="space-y-2">
+            <div className="space-y-2"> {/* List of captured media */}
               {capturedMedia.map((item, index) => (
-                <div key={index} className="bg-gray-800 p-3 rounded flex items-center gap-3">
+                <div key={index} className="bg-vibe-teal p-3 rounded-lg flex items-center gap-3">
                   <span className="text-2xl">
                     {item.type === 'image' && '📷'}
                     {item.type === 'video' && '🎥'}
                     {item.type === 'audio' && '🎤'}
                   </span>
                   <div className="flex-1">
-                    <p className="text-white font-bold capitalize">{item.type}</p>
-                    <p className="text-gray-400 text-xs">Ready for upload</p>
+                    <p className="text-white font-bold font-inter capitalize">{item.type}</p>
+                    <p className="text-vibe-gray text-xs font-inter">Ready for upload</p>
                   </div>
                   <span className="text-green-400">✓</span>
                 </div>
@@ -446,14 +442,14 @@ const MediaCapture: React.FC<MediaCaptureProps> = ({ onMediaCaptured, onClose })
         <div className="flex gap-2">
           <button
             onClick={onClose}
-            className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold transition-all"
+            className="flex-1 py-3 bg-vibe-teal hover:bg-vibe-teal/80 text-white font-bold font-oswald uppercase rounded-lg transition-all"
           >
             Cancel
           </button>
           <button
             onClick={handleDone}
             disabled={capturedMedia.length === 0}
-            className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 bg-vibe-orange hover:bg-vibe-orange/80 text-white font-bold font-oswald uppercase rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Done ({capturedMedia.length})
           </button>

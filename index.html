@@ -5,9 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.weather.gov https://casoilresource.lawr.ucdavis.edu https://openrouter.ai https://corsproxy.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
-    
-    <title>Soil Prove – Nitrogen Optimization Engine</title>
+    <meta http-equiv="Content-Security-Policy" 
+      content="default-src 'self';
+               connect-src 'self' https://api.weather.gov https://casoilresource.lawr.ucdavis.edu https://sdmdataaccess.nrcs.usda.gov https://openrouter.ai https://corsproxy.io https://generativelanguage.googleapis.com https://yarbkqemwkeyinaynngy.supabase.co http://localhost:11434 http://127.0.0.1:8000 http://localhost:8000;
+               script-src 'self' 'unsafe-inline'; 
+               style-src 'self' 'unsafe-inline'; 
+               img-src 'self' data: blob: https://*; 
+               media-src 'self' data: blob:;">
+
+    <title>Soil Prove | Local-First Precision Agronomy</title>
   </head>
   <body>
     <div id="root"></div>

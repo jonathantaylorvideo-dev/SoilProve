@@ -4,8 +4,9 @@ import React from 'react';
 // GPS Mock for Android/PWA readiness - ensures status persists even if browser location API hangs
 const GPS_MOCK_ENABLED = import.meta.env.DEV;
 
-export const MapStage: React.FC<any> = ({ fieldId, currentRole, mapPins, setSelectedPin, getPinIconPath }) => {
-  const gpsStatus = GPS_MOCK_ENABLED ? "GPS: Mock Mode" : "GPS: Connected";
+export const MapStage: React.FC<any> = ({ fieldId, setFieldId, currentRole, gpsSatelliteCount }) => {
+  const isLocked = gpsSatelliteCount >= 6;
+  const gpsStatus = isLocked ? `GPS: LOCKED (${gpsSatelliteCount} SAT)` : "GPS: SEARCHING...";
   
   const mapShadow = `
     0px 8px 40px rgba(0,0,0,0.45),
@@ -16,29 +17,33 @@ export const MapStage: React.FC<any> = ({ fieldId, currentRole, mapPins, setSele
   `;
 
   return (
-    <main className="w-full flex-1 relative flex flex-col justify-center items-center select-none">
-      <div
-        className="w-[85vw] h-[45vh] border border-white/10 bg-[#1F5A5B]/20 backdrop-blur-sm rounded-xl relative flex items-center justify-center z-10"
-        style={{ boxShadow: mapShadow }}
-      >
-        <span className="absolute top-2 left-4 text-xxs font-mono font-black text-[#1F5A5B] uppercase tracking-widest pointer-events-none">
-          [Polygon Matrix ID: {fieldId || 'DATA_PENDING'}]
-        </span>
-
-        {currentRole !== 'Stakeholder' && mapPins && mapPins.map((pin: any) => (
-          <button
-            key={pin.id}
-            onClick={() => setSelectedPin(pin)}
-            className="absolute z-20 transition-all hover:scale-125"
-            style={{
-              left: pin.lng_offset,
-              top: pin.lat_offset,
-              filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.6))',
-            }}
-          >
-            <img src={getPinIconPath(pin.agronomic_issue)} className="w-6 h-6" alt="pin" />
-          </button>
-        ))}
+    <main 
+      className="w-full flex-1 relative flex flex-col justify-center items-center select-none"
+      style={{ boxShadow: mapShadow }}
+    >
+      {/* Transparent overlay container: Let Leaflet Map (Layer 0) show through */}
+      <div className="w-full h-full relative z-10">
+        {/* Technical HUD Overlays */}
+        <div className="absolute top-4 left-4 flex flex-col gap-1.5 pointer-events-none">
+          <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-2 py-1 rounded border border-white/5 shadow-xl">
+            <div className={`w-1.5 h-1.5 rounded-full ${GPS_MOCK_ENABLED ? 'bg-amber-400' : 'bg-[#CCFF00] animate-pulse'}`} />
+            <span className="text-[10px] font-mono font-black text-white/80 uppercase tracking-widest">{gpsStatus}</span>
+          </div>
+          <div className="bg-black/20 backdrop-blur-sm px-2 py-1 rounded border border-white/5 flex items-center gap-2">
+            <span className="text-[9px] font-mono font-bold text-white/40 uppercase tracking-[0.2em]">Matrix ID: {fieldId}</span>
+            {(currentRole === 'Administrator' || currentRole === 'Farm Manager') && (
+              <button 
+                onClick={() => {
+                  const newId = window.prompt("Enter New Matrix ID:", fieldId);
+                  if (newId && setFieldId) setFieldId(newId);
+                }}
+                className="pointer-events-auto text-vibe-lime/60 hover:text-vibe-lime text-[8px] font-black font-oswald uppercase tracking-widest"
+              >
+                [Edit]
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </main>
   );

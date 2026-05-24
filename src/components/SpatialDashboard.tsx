@@ -1,11 +1,13 @@
-﻿import React from 'react';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+﻿import { MapContainer, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReportStore } from '../store/useReportStore';
 import ReportModal from './ReportModal';
+import FieldLogMarker from './FieldLogMarker';
 
 export default function SpatialDashboard() {
   const { fieldReports, viewingReportId, setViewingReportId } = useReportStore();
+
+  const selectedReport = fieldReports.find(r => r.id === viewingReportId);
 
   // Helper to safely convert any value to a string key
   const getKey = (id: any, prefix: string, index: number): string => {
@@ -18,10 +20,10 @@ export default function SpatialDashboard() {
   return (
     <div className="w-full h-screen flex relative overflow-hidden">
       {/* Sidebar - Render only primitive ID */}
-      <div className="w-80 h-full bg-[#0D3A3B] border-r border-white/10 z-[500] shadow-xl overflow-y-auto">
-        <h2 className="text-white p-4 font-bold border-b border-white/10 text-lg">Active Reports</h2>
+      <div className="w-80 h-full bg-vibe-dark border-r border-white/10 z-[500] shadow-xl overflow-y-auto">
+        <h2 className="text-white font-oswald uppercase p-4 font-bold border-b border-white/10 text-lg">Active Reports</h2>
         {fieldReports.map((r, index) => {
-          const displayId = typeof r.id === 'object' ? JSON.stringify(r.id) : String(r.id);
+          const displayId = r.id.includes('-') ? r.id.split('-')[1] : String(index + 1);
           return (
             <div 
               key={getKey(r.id, 'report', index)} 
@@ -29,7 +31,7 @@ export default function SpatialDashboard() {
               className="p-4 border-b border-white/5 cursor-pointer hover:bg-white/10 text-white transition-colors"
             >
               <h3 className="font-bold">Report {displayId}</h3>
-              <p className="text-xs text-[#CCFF00]">N: {r.nitrogenlbs ?? 0} lbs | ${r.savings ?? 0}</p>
+              <p className="text-xs text-vibe-lime font-inter">N: {r.nitrogenlbs ?? 0} lbs | ${r.savings ?? 0}</p>
             </div>
           );
         })}
@@ -42,19 +44,18 @@ export default function SpatialDashboard() {
           
           {/* Map Markers - Safe coordinate extraction */}
           {fieldReports.map((r, index) => (
-            r.geoPayload?.gps?.lat !== undefined && r.geoPayload?.gps?.lng !== undefined ? (
-              <Marker 
-                key={getKey(r.id, 'marker', index)} 
-                position={[r.geoPayload.gps.lat, r.geoPayload.gps.lng]} 
-              />
-            ) : null
+            <FieldLogMarker 
+              key={getKey(r.id, 'marker', index)} 
+              report={r} 
+              index={index} 
+            />
           ))}
         </MapContainer>
 
         {/* Modal - Render only if report exists */}
-        {viewingReportId && fieldReports.find(r => r.id === viewingReportId) && (
+        {selectedReport && (
           <ReportModal 
-            report={fieldReports.find(r => r.id === viewingReportId)} 
+            report={selectedReport} 
             onClose={() => setViewingReportId(null)} 
           />
         )}

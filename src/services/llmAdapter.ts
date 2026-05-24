@@ -1,4 +1,4 @@
-import { fetchOpenRouter } from './openRouterService';
+import { fetchLLMResponse } from './openRouterService';
 import { validateFieldReport, FieldReport } from './schemaValidator';
 
 export interface AIResponse {
@@ -46,14 +46,22 @@ export function sanitizeVoiceInput(input: string): string {
  * Build system prompt for field report generation
  * @returns System prompt string
  */
-function buildSystemPrompt(): string {
-  return `You are an expert agronomic assistant. You will receive voice-transcribed data from farmers in the field.
+function buildSystemPrompt(context?: any): string {
+  let prompt = `You are an expert agronomic assistant. You will receive voice-transcribed data from farmers in the field.
 
 VOICE INPUT HANDLING:
 - Ignore false starts (e.g., "140... no, 150")
 - Always prioritize the FINAL valid numerical value mentioned
 - Handle conversational speech patterns
 - Extract intent from casual language
+
+ENVIRONMENTAL CONTEXT:
+${context ? JSON.stringify(context, null, 2) : 'No specific ground-truth data available for this location.'}
+Use the above context to validate or adjust the farmer's observations.
+
+AGRONOMIC LOGIC:
+- Calculate potential savings (Target $15-25/acre) based on input.
+- Include PEER VALIDATION: Reference neighboring farm trends to reduce yield-risk aversion.
 
 OUTPUT SCHEMA:
 You must return ONLY a raw JSON object matching this exact schema:
@@ -84,10 +92,12 @@ You must return ONLY a raw JSON object matching this exact schema:
 
 CRITICAL RULES:
 - Return ONLY the raw JSON object
-- No conversational filler, no markdown formatting (like \`\`\`json), no introductory text
+- No conversational filler, no markdown formatting (DO NOT use \`\`\`json blocks), no introductory text
 - All numeric values must be positive
 - GPS coordinates must be valid (lat: -90 to 90, lng: -180 to 180)
 - Every response MUST include the geoPayload with time, place, and media context`;
+
+  return prompt;
 }
 
 /**
@@ -96,8 +106,11 @@ CRITICAL RULES:
  * Enhanced with voice sanitization.
  */
 export async function getAIResponse(
-  prompt: string, 
-  confidenceScore?: number
+  prompt: string,
+  confidenceScore?: number,
+  context?: any,
+  lat?: number,
+  lng?: number
 ): Promise<AIResponse> {
   // Strict Circuit Breaker - Kill "Nonsense" Reports
   if (confidenceScore !== undefined && confidenceScore < 0.75) {
@@ -113,10 +126,10 @@ export async function getAIResponse(
     const sanitizedPrompt = sanitizeVoiceInput(prompt);
 
     // Build system prompt
-    const systemPrompt = buildSystemPrompt();
+    const systemPrompt = buildSystemPrompt(context);
 
-    // Call OpenRouter with prompt
-    const rawResponse = await fetchOpenRouter(sanitizedPrompt, systemPrompt);
+    // Call the hybrid LLM service
+    const rawResponse = await fetchLLMResponse(sanitizedPrompt, systemPrompt, lat, lng);
     const validatedReport = validateFieldReport(rawResponse);
     
     return {
