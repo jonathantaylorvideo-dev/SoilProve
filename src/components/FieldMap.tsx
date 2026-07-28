@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents, Polyline, CircleMarker, Polygon } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useReportStore } from '../store/useReportStore';
 import FieldLogMarker from './FieldLogMarker';
+import { BoundaryEditor } from './BoundaryEditor';
 
 /**
  * Internal component to handle map centering commands
@@ -35,59 +36,6 @@ const MapController = ({ userPos }: { userPos: [number, number] }) => {
 };
 
 /**
- * Internal component to handle field boundary construction
- */
-const FieldBuilderController = () => {
-  const [isBuilding, setIsBuilding] = useState(false);
-  const [points, setPoints] = useState<[number, number][]>([]);
-
-  useMapEvents({
-    click(e) {
-      if (isBuilding) {
-        const newPoints: [number, number][] = [...points, [e.latlng.lat, e.latlng.lng]];
-        setPoints(newPoints);
-        window.dispatchEvent(new CustomEvent('field-building-count-update', { detail: newPoints.length }));
-      }
-    },
-  });
-
-  useEffect(() => {
-    const onToggle = (e: any) => {
-      setIsBuilding(e.detail);
-      if (!e.detail) setPoints([]);
-    };
-    const onSave = () => {
-      setIsBuilding(false);
-      setPoints([]);
-    };
-    const onCancel = () => { setPoints([]); setIsBuilding(false); };
-
-    window.addEventListener('toggle-field-building', onToggle);
-    window.addEventListener('save-field-construction', onSave);
-    window.addEventListener('cancel-field-construction', onCancel);
-    return () => {
-      window.removeEventListener('toggle-field-building', onToggle);
-      window.removeEventListener('save-field-construction', onSave);
-      window.removeEventListener('cancel-field-construction', onCancel);
-    };
-  }, [points]);
-
-  if (!isBuilding || points.length === 0) return null;
-
-  return (
-    <>
-      <Polyline positions={points} pathOptions={{ color: '#F05A28', weight: 3, dashArray: '10, 10' }} />
-      {points.map((p, i) => (
-        <CircleMarker key={i} center={p} radius={5} pathOptions={{ color: '#F05A28', fillColor: '#FFFFFF', fillOpacity: 1, weight: 2 }} />
-      ))}
-      {points.length > 2 && (
-        <Polygon positions={points} pathOptions={{ color: '#F05A28', fillColor: '#F05A28', fillOpacity: 0.15, weight: 0 }} />
-      )}
-    </>
-  );
-};
-
-/**
  * FieldMap Component
  * The full-screen foundation of the Soil Prove interface.
  */
@@ -95,6 +43,7 @@ const FieldMap: React.FC = () => {
   const { fieldReports } = useReportStore();
   const [userPos, setUserPos] = useState<[number, number]>([38.7525, -90.3734]);
   
+  const [isBuilding, setIsBuilding] = useState(false);
   const satBufferRef = useRef<{lat: number, lng: number, accuracy: number}[]>([]); // Track A: Satellite
   const netBufferRef = useRef<{lat: number, lng: number, accuracy: number}[]>([]); // Track B: Network/WiFi
   const [connectionType, setConnectionType] = useState('cellular');
@@ -108,13 +57,16 @@ const FieldMap: React.FC = () => {
     const handleConnUpdate = (e: any) => {
       setConnectionType(e.detail.connectionType);
     };
+    const handleBuildingToggle = (e: any) => setIsBuilding(e.detail);
 
     window.addEventListener('toggle-map-layer', handleToggle);
     window.addEventListener('connection-status-update', handleConnUpdate);
+    window.addEventListener('toggle-field-building', handleBuildingToggle);
     
     return () => {
       window.removeEventListener('toggle-map-layer', handleToggle);
       window.removeEventListener('connection-status-update', handleConnUpdate);
+      window.removeEventListener('toggle-field-building', handleBuildingToggle);
     };
   }, []);
 
@@ -188,7 +140,18 @@ const FieldMap: React.FC = () => {
       className="w-full h-full"
     >
       <MapController userPos={userPos} />
-      <FieldBuilderController />
+      <BoundaryEditor active={isBuilding} />
+
+      {/* TARGETING RETICLE OVERLAY - Visible only when construction is active */}
+      {isBuilding && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1000]">
+          <svg width="60" height="60" viewBox="0 0 60 60" className="opacity-60" style={{ mixBlendMode: 'difference', pointerEvents: 'none' }}>
+            <circle cx="30" cy="30" r="28" stroke="#1F5A5B" strokeWidth="2" strokeDasharray="6 6" />
+            <path d="M30 15V45M15 30H45" stroke="#1F5A5B" strokeWidth="2" />
+            <circle cx="30" cy="30" r="2" fill="#ef4444" />
+          </svg>
+        </div>
+      )}
 
       {mapView === 'streets' ? (
         <TileLayer 

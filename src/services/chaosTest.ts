@@ -1,4 +1,3 @@
-import { FieldReport } from './schemaValidator';
 
 export type ChaosTestType = 'MALFORMED_JSON' | 'NEGATIVE_VALUE' | 'API_TIMEOUT' | 'MISSING_FIELDS' | 'WRONG_TYPES' | 'INVALID_GEOPAYLOAD';
 

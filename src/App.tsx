@@ -1,39 +1,43 @@
-﻿import React from 'react';
-import SoilProveLayout from './components/SoilProveLayout';
-import { NitrogenOptimizationEngine } from './components/NitrogenOptimizationEngine';
-import { useReportStore } from './store/useReportStore';
-import { useMapStore } from './store/useMapStore';
-import FieldMap from './components/FieldMap';
+import { FC, useState } from 'react';
+import { AuthProvider } from './auth/AuthProvider';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { TelemetryFallbackView } from './components/TelemetryFallbackView';
+import { SyncStatusBanner } from './components/SyncStatusBanner';
+import { MapContainer } from './components/MapContainer';
 
-// Assuming FieldMap is located at src/components/FieldMap.tsx
-
-/**
- * Soil Prove - Main Application Entry Point
- * Unifies the orchestrator, state management, and orphaned UI components.
- */
-const App: React.FC = () => {
-  // Subscribe to the global report store to get live AI insights
-  const latestReport = useReportStore((state) => state.fieldReports[state.fieldReports.length - 1]);
-  const { markers } = useMapStore();
+export const AppContent: FC = () => {
+  const [isOnline] = useState<boolean>(true);
+  const [pendingCount] = useState<number>(0);
 
   return (
-    <SoilProveLayout>
-      {/* LAYER 0: The Full-Screen Map Foundation */}
-      <div className="absolute inset-0 z-0">
-        <FieldMap />
-      </div>
-
-      {/* LAYER 1: The Interactive HUD Overlay */}
-      <div className="absolute inset-0 z-10 pointer-events-none">
-        <div className="w-full h-full pointer-events-none">
-          <NitrogenOptimizationEngine 
-            report={latestReport}
-            totalMarkers={markers.length}
+    <div className="soilprove-app-shell">
+      <SyncStatusBanner
+        isOnline={isOnline}
+        pendingSyncCount={pendingCount}
+        lastSyncedAt={new Date().toLocaleTimeString()}
+      />
+      <main className="dashboard-content">
+        <ErrorBoundary
+          fallback={(error, reset) => (
+            <TelemetryFallbackView error={error} onRetry={reset} />
+          )}
+        >
+          <MapContainer
+            center={{ lat: 38.7998, lng: -90.4125, elevation: 150 }}
+            zoom={14}
+            telemetryPoints={[]}
+            onPointSelect={() => {}}
           />
-        </div>
-      </div>
-    </SoilProveLayout>
+        </ErrorBoundary>
+      </main>
+    </div>
   );
 };
+
+export const App: FC = () => (
+  <AuthProvider>
+    <AppContent />
+  </AuthProvider>
+);
 
 export default App;

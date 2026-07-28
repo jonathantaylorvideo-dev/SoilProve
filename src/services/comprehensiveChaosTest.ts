@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Comprehensive Chaos Test Suite for Soil_Prove
  * Tests all app functions including CRUD operations, state management, and UI resilience
  */
@@ -21,7 +21,7 @@ export class ComprehensiveChaosTestSuite {
    * Run all chaos tests
    */
   async runAllTests(): Promise<ComprehensiveTestResult[]> {
-    console.log('🔥 COMPREHENSIVE CHAOS TEST SUITE STARTING...\n');
+    console.log('ðŸ”¥ COMPREHENSIVE CHAOS TEST SUITE STARTING...\n');
     
     // Category 1: Schema Validation Tests
     await this.testSchemaValidation();
@@ -52,7 +52,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 1: Schema Validation Tests
    */
   private async testSchemaValidation() {
-    console.log('📋 CATEGORY 1: Schema Validation Tests\n');
+    console.log('ðŸ“‹ CATEGORY 1: Schema Validation Tests\n');
 
     // Test 1.1: Malformed JSON
     await this.runTest('Malformed JSON', 'Schema Validation', async () => {
@@ -176,7 +176,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 2: State Management Tests
    */
   private async testStateManagement() {
-    console.log('\n📦 CATEGORY 2: State Management Tests\n');
+    console.log('\nðŸ“¦ CATEGORY 2: State Management Tests\n');
 
     // Test 2.1: Add Report with Default Values
     await this.runTest('Add Report with Defaults', 'State Management', async () => {
@@ -204,7 +204,7 @@ export class ComprehensiveChaosTestSuite {
       
       if (newCount === initialCount + 1) {
         // Cleanup
-        store.deleteReport(testReport.id);
+        (store as any).removeReport(testReport.id);
         return true;
       }
       throw new Error('Report not added to store');
@@ -233,7 +233,7 @@ export class ComprehensiveChaosTestSuite {
       store.addReport(testReport);
       const countAfterAdd = useReportStore.getState().fieldReports.length;
       
-      store.deleteReport(testReport.id);
+      (store as any).removeReport(testReport.id);
       const countAfterDelete = useReportStore.getState().fieldReports.length;
       
       if (countAfterDelete === countAfterAdd - 1) {
@@ -247,7 +247,7 @@ export class ComprehensiveChaosTestSuite {
       const store = useReportStore.getState();
       const initialCount = store.fieldReports.length;
       
-      store.deleteReport('non_existent_id_12345');
+      (store as any).removeReport('non_existent_id_12345');
       const finalCount = useReportStore.getState().fieldReports.length;
       
       if (finalCount === initialCount) {
@@ -279,7 +279,7 @@ export class ComprehensiveChaosTestSuite {
         });
       }
       
-      store.clearReports();
+      (store as any).resetReports();
       const finalCount = useReportStore.getState().fieldReports.length;
       
       if (finalCount === 0) {
@@ -293,7 +293,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 3: CRUD Operations Tests
    */
   private async testCRUDOperations() {
-    console.log('\n🔄 CATEGORY 3: CRUD Operations Tests\n');
+    console.log('\nðŸ”„ CATEGORY 3: CRUD Operations Tests\n');
 
     // Test 3.1: Create Operation
     await this.runTest('CREATE: Add New Report', 'CRUD Operations', async () => {
@@ -352,7 +352,7 @@ export class ComprehensiveChaosTestSuite {
       };
       
       store.addReport(testReport);
-      store.deleteReport(testReport.id);
+      (store as any).removeReport(testReport.id);
       
       const exists = useReportStore.getState().fieldReports.some(r => r.id === testReport.id);
       
@@ -367,7 +367,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 4: Edge Cases Tests
    */
   private async testEdgeCases() {
-    console.log('\n⚠️ CATEGORY 4: Edge Cases Tests\n');
+    console.log('\nâš ï¸ CATEGORY 4: Edge Cases Tests\n');
 
     // Test 4.1: Empty String Fields
     await this.runTest('Empty String Fields', 'Edge Cases', async () => {
@@ -470,7 +470,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 5: Environmental Intelligence Tests
    */
   private async testEnvironmentalIntelligence() {
-    console.log('\n🌍 CATEGORY 5: Environmental Intelligence Tests\n');
+    console.log('\nðŸŒ CATEGORY 5: Environmental Intelligence Tests\n');
 
     // Test 5.1: Valid Coordinates
     await this.runTest('Valid Coordinates (Bridgeton, MO)', 'Environmental Intelligence', async () => {
@@ -527,7 +527,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 6: UI Resilience Tests
    */
   private async testUIResilience() {
-    console.log('\n🎨 CATEGORY 6: UI Resilience Tests\n');
+    console.log('\nðŸŽ¨ CATEGORY 6: UI Resilience Tests\n');
 
     // Test 5.1: Null Report Handling
     await this.runTest('Null Report Handling', 'UI Resilience', async () => {
@@ -594,7 +594,7 @@ export class ComprehensiveChaosTestSuite {
    * Category 7: Security Chaos Tests
    */
   private async testSecurityChaos() {
-    console.log('\n🔒 CATEGORY 7: Security Chaos Tests\n');
+    console.log('\nðŸ”’ CATEGORY 7: Security Chaos Tests\n');
 
     // Test 7.1: XSS Script Tag Injection
     await this.runTest('XSS: Script Tag Injection', 'Security Chaos', async () => {
@@ -693,7 +693,7 @@ export class ComprehensiveChaosTestSuite {
         duration
       });
       
-      console.log(`✅ PASS: ${testName} (${duration.toFixed(2)}ms)`);
+      console.log(`âœ… PASS: ${testName} (${duration.toFixed(2)}ms)`);
     } catch (error: any) {
       const duration = performance.now() - startTime;
       
@@ -705,7 +705,7 @@ export class ComprehensiveChaosTestSuite {
         duration
       });
       
-      console.log(`❌ FAIL: ${testName} - ${error.message} (${duration.toFixed(2)}ms)`);
+      console.log(`âŒ FAIL: ${testName} - ${error.message} (${duration.toFixed(2)}ms)`);
     }
   }
 
@@ -714,7 +714,7 @@ export class ComprehensiveChaosTestSuite {
    */
   private printSummary() {
     console.log('\n' + '='.repeat(80));
-    console.log('📊 COMPREHENSIVE CHAOS TEST SUMMARY');
+    console.log('ðŸ“Š COMPREHENSIVE CHAOS TEST SUMMARY');
     console.log('='.repeat(80) + '\n');
     
     const totalTests = this.results.length;
@@ -723,9 +723,9 @@ export class ComprehensiveChaosTestSuite {
     const passRate = ((passedTests / totalTests) * 100).toFixed(2);
     
     console.log(`Total Tests: ${totalTests}`);
-    console.log(`✅ Passed: ${passedTests}`);
-    console.log(`❌ Failed: ${failedTests}`);
-    console.log(`📈 Pass Rate: ${passRate}%\n`);
+    console.log(`âœ… Passed: ${passedTests}`);
+    console.log(`âŒ Failed: ${failedTests}`);
+    console.log(`ðŸ“ˆ Pass Rate: ${passRate}%\n`);
     
     // Group by category
     const categories = [...new Set(this.results.map(r => r.category))];
@@ -740,7 +740,7 @@ export class ComprehensiveChaosTestSuite {
     // Show failures
     const failures = this.results.filter(r => !r.passed);
     if (failures.length > 0) {
-      console.log('\n❌ FAILED TESTS:');
+      console.log('\nâŒ FAILED TESTS:');
       failures.forEach(f => {
         console.log(`  - ${f.testName}: ${f.errorMessage}`);
       });
@@ -757,3 +757,4 @@ export async function runComprehensiveChaosTests(): Promise<ComprehensiveTestRes
   const suite = new ComprehensiveChaosTestSuite();
   return await suite.runAllTests();
 }
+

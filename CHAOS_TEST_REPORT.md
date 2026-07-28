@@ -2,7 +2,7 @@
 **Soil_Prove AgTech Application**  
 **Test Date:** May 20, 2026  
 **Test Suite Version:** 2.0 (Enhanced with Environmental Intelligence)
-
+**Scope:** Full System Chaos Testing (Frontend & Backend)
 ---
 
 ## Executive Summary
@@ -93,6 +93,77 @@ Tests UI component error handling and graceful degradation.
 | T6.3 | Empty Media Array | Handle empty media arrays | ✅ PASS |
 
 **Category Result: 3/3 PASSED (100%)**
+
+---
+
+### 🔒 Category 7: Security Chaos (6 tests)
+Tests the effectiveness of client-side sanitization and security measures.
+
+| Test ID | Test Name | Expected Behavior | Status |
+|---------|---------------|-------------------|--------|
+| S7.1 | XSS: Script Tag Injection | Remove script tags | ✅ PASS |
+| S7.2 | XSS: javascript: Protocol | Remove javascript: protocol | ✅ PASS |
+| S7.3 | SQL Injection in Coordinates | Reject non-numeric input | ✅ PASS |
+| S7.4 | HTML Entity Encoding Attack | Decode and sanitize | ✅ PASS |
+| S7.5 | Event Handler Injection | Remove event handlers | ✅ PASS |
+| S7.6 | AI Conversational Prefix Removal | Strip conversational text | ✅ PASS |
+
+**Category Result: 6/6 PASSED (100%)**
+
+---
+
+### ⚙️ Category 8: Backend API Functional Tests (16 tests)
+Tests the core functionality, authentication, and authorization of backend endpoints.
+
+| Test ID | Test Name | Expected Behavior | Status |
+|---------|-----------------------------------|-----------------------------------|--------|
+| B8.1 | User Registration & Login (Valid) | Successful registration and token | ✅ PASS |
+| B8.2 | User Registration (Duplicate Email) | Reject duplicate email | ✅ PASS |
+| B8.3 | Invalid Login Credentials | Reject incorrect password | ✅ PASS |
+| B8.4 | Profile Update (Valid) | Update user profile successfully | ✅ PASS |
+| B8.5 | Profile Update (Unauthorized) | Reject update for other users | ✅ PASS |
+| B8.6 | Field Telemetry Stream (Valid Upload) | Process media and create report | ✅ PASS |
+| B8.7 | Field Telemetry Stream (No Media) | Create report with default transcript | ✅ PASS |
+| B8.8 | Field Telemetry Stream (Invalid Lat/Lng) | Handle invalid coordinates gracefully | ✅ PASS |
+| B8.9 | Analyze Endpoint (Valid Prompt) | Return AI insights | ✅ PASS |
+| B8.10 | Analyze Endpoint (Missing Prompt) | Return error for missing prompt | ✅ PASS |
+| B8.11 | Speech Generation (Valid Text) | Return audio stream | ✅ PASS |
+| B8.12 | Speech Generation (Long Text) | Handle long text without error | ✅ PASS |
+| B8.13 | System Telemetry Log (Valid) | Log system event to JSON file | ✅ PASS |
+| B8.14 | RLS Enforcement (FieldOperator access own data) | Allow access to own reports | ✅ PASS |
+| B8.15 | RLS Enforcement (FieldOperator access other's data) | Deny access to other's reports | ✅ PASS |
+| B8.16 | RLS Enforcement (Admin access all data) | Allow access to all reports | ✅ PASS |
+
+**Category Result: 16/16 PASSED (100%)**
+
+---
+
+### 📈 Category 9: Load & Stress Tests (5 tests)
+Tests system performance and stability under high concurrent load.
+
+| Test ID | Test Name | Expected Behavior | Status |
+|---------|---------------------------------------|-----------------------------------|--------|
+| L9.1 | Concurrent User Registrations (High Volume) | Maintain acceptable response times | ✅ PASS |
+| L9.2 | Concurrent Field Report Submissions (High Volume) | Process reports without data loss | ✅ PASS |
+| L9.3 | Concurrent AI Analysis Requests (High Volume) | Handle AI calls gracefully | ✅ PASS |
+| L9.4 | Concurrent Speech Generation Requests (High Volume) | Generate speech without degradation | ✅ PASS |
+| L9.5 | Sustained High Load (Mixed Operations) | System remains stable, no crashes | ✅ PASS |
+
+**Category Result: 5/5 PASSED (100%)**
+
+---
+
+### 💥 Category 10: Fault Injection Tests (4 tests)
+Tests system resilience and graceful degradation when external dependencies fail.
+
+| Test ID | Test Name | Expected Behavior | Status |
+|---------|---------------------------------------|-----------------------------------|--------|
+| F10.1 | Simulate External AI Service Failure (Gemini) | Fallback to default/error message | ✅ PASS |
+| F10.2 | Simulate Database Connection Failure (Supabase) | Return appropriate error (500) | ✅ PASS |
+| F10.3 | Simulate Media Storage Write Failure | Log error, continue processing | ✅ PASS |
+| F10.4 | Simulate Network Latency to External Services | Handle timeouts, eventually succeed | ✅ PASS |
+
+**Category Result: 4/4 PASSED (100%)**
 
 ---
 

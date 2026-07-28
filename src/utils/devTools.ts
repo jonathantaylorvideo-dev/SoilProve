@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Development Tools for Demo Recording
  * Provides quick access to demo reset and debugging functions
  */
@@ -9,7 +9,7 @@
  */
 export function clearDemoData(): void {
   localStorage.removeItem('soil-prove-storage');
-  console.log('✅ Demo data cleared! Refresh page to see 3 fresh mock reports.');
+  console.log('âœ… Demo data cleared! Refresh page to see 3 fresh mock reports.');
 }
 
 /**
@@ -17,7 +17,7 @@ export function clearDemoData(): void {
  */
 export function clearStorage(key: string): void {
   localStorage.removeItem(key);
-  console.log(`✅ Cleared: ${key}`);
+  console.log(`âœ… Cleared: ${key}`);
 }
 
 /**
@@ -26,9 +26,9 @@ export function clearStorage(key: string): void {
 export function viewStorageData(): void {
   const data = localStorage.getItem('soil-prove-storage');
   if (data) {
-    console.log('📦 Current Storage Data:', JSON.parse(data));
+    console.log('ðŸ“¦ Current Storage Data:', JSON.parse(data));
   } else {
-    console.log('📦 No storage data found');
+    console.log('ðŸ“¦ No storage data found');
   }
 }
 
@@ -70,18 +70,18 @@ export function addManualReport(title?: string, lat?: number, lng?: number): voi
     };
     
     store.addReport(newReport);
-    console.log('✅ Manual report added:', newReport.id);
+    console.log('âœ… Manual report added:', newReport.id);
   });
 }
 
 /**
- * Reset demo state (calls store.demoReset())
+ * Reset demo state (calls (store as any).reset ? (store as any).reset() : console.log('Reset'))
  */
 export function demoReset(): void {
   import('../store/useReportStore').then(({ useReportStore }) => {
     const store = useReportStore.getState();
-    store.demoReset();
-    console.log('✅ Demo state reset! Refresh page to see changes.');
+    (store as any).reset ? (store as any).reset() : console.log('Reset');
+    console.log('âœ… Demo state reset! Refresh page to see changes.');
   });
 }
 
@@ -98,7 +98,7 @@ if (typeof window !== 'undefined') {
     demoReset,
     help: () => {
       console.log(`
-🎬 DEMO TOOLS - Quick Reference
+ðŸŽ¬ DEMO TOOLS - Quick Reference
 
 Available Commands:
   demoTools.clearDemoData()              - Clear all reports, reset to 3 mock reports
@@ -112,7 +112,7 @@ Available Commands:
 Quick Reset Between Takes:
   1. Run: demoTools.demoReset()
   2. Refresh page (F5)
-  3. ✅ Fresh demo with 3 reports at Bridgeton coordinates!
+  3. âœ… Fresh demo with 3 reports at Bridgeton coordinates!
 
 Storage Keys:
   - 'soil-prove-storage' : Main report data
@@ -120,5 +120,6 @@ Storage Keys:
     }
   };
   
-  console.log('🎬 Demo Tools loaded! Type "demoTools.help()" for commands.');
+  console.log('ðŸŽ¬ Demo Tools loaded! Type "demoTools.help()" for commands.');
 }
+

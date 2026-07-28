@@ -44,7 +44,7 @@ const FertilizationReportCard: React.FC<CardProps> = ({ reportData, onClose }) =
       <button
         type="button"
         className="w-full bg-vibe-orange text-white rounded-xl min-h-[48px] font-oswald uppercase font-bold text-sm cursor-pointer"
-        onClick={() => {}}
+        onClick={onClose}
       >
         ✅ Lock Prescription
       </button>

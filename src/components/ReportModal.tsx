@@ -84,7 +84,7 @@ export default function ReportModal({ report, onClose }: { report: FieldReport; 
         </div>
 
         {/* Metadata */}
-        <div className="text-vibe-gray text-xs font-inter mb-4 space-y-1">
+        <div className="text-vibe-teal font-bold text-xs font-inter mb-4 space-y-1">
           <p>📍 Grid Zone: {report.geoPayload.gridZone}</p>
           <p>⏰ Timestamp: {formatTimestamp(report.geoPayload.timestamp)}</p>
           <p>GPS: {report.geoPayload.gps.lat.toFixed(6)}, {report.geoPayload.gps.lng.toFixed(6)}</p>

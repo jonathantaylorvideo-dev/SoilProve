@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { Database } from './Database.types';
 
 /**
  * Configured for Vite environment.
@@ -17,5 +18,5 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * once connectivity is re-established.
  */
 export const supabase = (supabaseUrl && supabaseAnonKey) 
-  ? createBrowserClient(supabaseUrl, supabaseAnonKey)
+  ? createBrowserClient<Database>(supabaseUrl, supabaseAnonKey)
   : null;

@@ -130,16 +130,22 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
       // Defer state update to next tick to avoid render-phase collision
       setTimeout(() => setBuildingPointCount(e.detail || 0), 0);
     };
+    const handleBuildingToggle = (e: any) => {
+      // Defer state update to sync HUD state with Editor lifecycle
+      setTimeout(() => setIsFieldBuildingMode(e.detail), 0);
+    };
     const handlePrecisionUpdate = (e: any) => {
       // Defer state update to next tick to avoid render-phase collision
       setTimeout(() => setGpsAccuracyFeet(e.detail?.feet ?? null), 0);
     };
 
     window.addEventListener('field-building-count-update', handleCountUpdate);
+    window.addEventListener('toggle-field-building', handleBuildingToggle);
     window.addEventListener('gps-precision-update', handlePrecisionUpdate);
 
     return () => {
       window.removeEventListener('field-building-count-update', handleCountUpdate);
+      window.removeEventListener('toggle-field-building', handleBuildingToggle);
       window.removeEventListener('gps-precision-update', handlePrecisionUpdate);
     };
   }, []);
@@ -239,6 +245,11 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
   const totalOptimizedSpend = traditionalBaseSpend - totalSavedAmount;
 
   const sharedProps = {
+    toggleSettings: () => {},
+    setBaseRate: (_rate: number) => {},
+    onCapture: () => {},
+    onHome: () => {},
+    onToggleTelemetry: () => {},
     parallel,
     currentRole, setCurrentRole, isOnline, connectionType, downlink, drawerExpanded, activeCaptureGateway, selectedPin,
     setDrawerExpanded, setActiveCaptureGateway, setSelectedPin, setIsOnline,
@@ -361,9 +372,8 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
           <div className="flex flex-col gap-3 animate-slide-up">
             <button
               onClick={() => {
+                // Trigger persistent save; The Editor handles data cleanup post-sync
                 window.dispatchEvent(new CustomEvent('save-field-construction'));
-                setIsFieldBuildingMode(false);
-                setBuildingPointCount(0);
               }}
               disabled={buildingPointCount < 3}
               className={`w-11 h-11 rounded-full flex items-center justify-center shadow-xl border border-white/20 transition-all ${
@@ -374,9 +384,9 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
             </button>
             <button
               onClick={() => {
-                window.dispatchEvent(new CustomEvent('cancel-field-construction'));
+                // Toggle visibility only; do not clear point data
                 setIsFieldBuildingMode(false);
-                setBuildingPointCount(0);
+                window.dispatchEvent(new CustomEvent('toggle-field-building', { detail: false }));
               }}
               className="w-11 h-11 rounded-full bg-vibe-dark/80 backdrop-blur-md flex items-center justify-center shadow-xl border border-vibe-red/50"
             >
@@ -433,7 +443,7 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
               <>
                 <div className="text-vibe-lime font-bold tracking-tight">ANALYSIS: {report.rationale}</div>
                 <div>RECOMMENDED: {report.nitrogenlbs} lbs N | EST. SAVINGS: ${report.savings}/acre</div>
-                <div className="text-vibe-gray/50 italic">Active Map Markers: {totalMarkers ?? 0}</div>
+                <div className="text-vibe-teal font-bold italic">Active Map Markers: {totalMarkers ?? 0}</div>
               </>
             ) : (
               <div className="flex flex-col gap-1">
@@ -445,7 +455,7 @@ export const NitrogenOptimizationEngine: React.FC<NitrogenOptimizationEngineProp
                     ? 'Hardware initialization complete. Awaiting field capture event...' 
                     : 'Tractor-Cab Active: Speak into the dock or capture media to begin analysis.'}
                 </div>
-                <div className="text-vibe-gray/30 italic text-[10px] flex items-center justify-between gap-2">
+                <div className="text-vibe-teal font-bold italic text-[10px] flex items-center justify-between gap-2">
                   <div className="flex gap-2">
                     <span>Matrix ID: {fieldId}</span>
                     {gpsAccuracyFeet !== null && (

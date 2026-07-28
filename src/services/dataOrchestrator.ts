@@ -3,8 +3,8 @@ import { useMapStore } from '../store/useMapStore';
 import { getCurrentLocation, getGridZone } from './locationService';
 import { getAIResponse } from './llmAdapter';
 import { FieldReport } from './schemaValidator';
-import { supabase } from './supabaseClient';
 import { apiCall } from './api';
+import { syncOrchestrator } from './persistence';
 
 /**
  * Validates if coordinates are within global bounds
@@ -66,38 +66,18 @@ export async function getCombinedContext(lat: number, lng: number) {
  * Drains local reports to Supabase once connectivity is detected.
  */
 export async function syncReportToCloud(report: FieldReport) {
-  if (!supabase) {
-    console.warn("☁️ Cloud Sync: Supabase client not initialized. Skipping.");
-    return { success: false, message: 'no-client' };
-  }
+  const result = await syncOrchestrator('field_reports', {
+    id: report.id,
+    data: report as any,
+    location: `POINT(${report.geoPayload.gps.lng} ${report.geoPayload.gps.lat})`,
+    savings: report.savings,
+    nitrogen_lbs: report.nitrogenlbs
+  });
 
-  if (!window.navigator.onLine) {
-    console.warn("📴 Offline: Sync deferred until connectivity is restored.");
-    return { success: false, message: 'deferred' };
-  }
-
-  try {
-    console.log(`☁️ Syncing report ${report.id} to Supabase...`);
-    
-    // 1. Upload Report Metadata to DB
-    const { error: dbError } = await supabase
-      .from('field_reports')
-      .upsert({
-        id: report.id,
-        data: report,
-        location: `POINT(${report.geoPayload.gps.lng} ${report.geoPayload.gps.lat})`,
-        savings: report.savings,
-        nitrogen_lbs: report.nitrogenlbs
-      });
-
-    if (dbError) throw dbError;
-    
-    console.log("✅ Cloud Sync Complete.");
-    return { success: true };
-  } catch (err: any) {
-    console.error("❌ Cloud Sync Failed:", err.message);
-    return { success: false, error: err.message };
-  }
+  return { 
+    success: result.success, 
+    error: result.error 
+  };
 }
 
 /**

@@ -4,19 +4,38 @@ import logging
 import wave
 import io
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from google import genai, types # type: ignore[import]
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException  # type: ignore[import]
-from fastapi.middleware.cors import CORSMiddleware  # type: ignore[import]
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, status # type: ignore[import]
+from fastapi.middleware.cors import CORSMiddleware # type: ignore[import]
 from fastapi.staticfiles import StaticFiles # type: ignore[import]
+from fastapi.security import OAuth2PasswordRequestForm # type: ignore[import]
+from sqlalchemy import text # type: ignore[import]
+from sqlalchemy.orm import Session # type: ignore[import]
+
+# --- SoilProve Auth & DB Imports ---
+from database import init_db, User, UserProfile, UserRole, FieldReport # type: ignore[import] # type: ignore[reportGeneralTypeIssues]
+from security import get_db, get_password_hash, verify_password, create_access_token, get_current_user, RoleChecker # type: ignore[import]
+from schemas import Token, UserCreate, UserOut, ProfileUpdate, ProfileOut, UserProfileAggregated # type: ignore[import]
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("SoilProveCore")
 
-app = FastAPI(title="Soil Prove Multi-Agent Ingestion Core")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Handles startup and shutdown events for the SoilProve engine.
+    """
+    logger.info("[System] Initializing local database and ledger...")
+    init_db()
+    yield
+    logger.info("[System] Shutting down multi-agent ingestion core.")
+
+app = FastAPI(title="Soil Prove Multi-Agent Ingestion Core", lifespan=lifespan)
 
 # Local Media Storage Configuration
 MEDIA_STORAGE_PATH = "./data/media"
@@ -34,7 +53,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -171,33 +192,101 @@ def voice_communicator_agent_worker(transcript_text: str) -> ParsedVoiceInsights
         return ParsedVoiceInsights(agronomic_issue="General Observation", severity_index="Low", scouting_notes=transcript_text)
 
 # ORCHESTRATOR AGENT: Binds geolocation strings to observations, logs to data layer, formatting map payload
-def orchestrator_agent_worker(insights: ParsedVoiceInsights, lat: float, lng: float, user_role: str, custom_id: str = None):
+def orchestrator_agent_worker(db: Session, user_id: int, insights: ParsedVoiceInsights, lat: float, lng: float, custom_id: str = None):
+    # Set the session variable for Postgres RLS policies
+    db.execute(text(f"SET LOCAL app.current_user_id = '{user_id}'"))
+    
     now = datetime.now(timezone.utc)
-    payload_record = {
-        "id": custom_id if custom_id else f"PIN-{int(now.timestamp())}",
-        "timestamp": now.isoformat().replace("+00:00", "Z"),
-        "logged_by_role": user_role,
-        "latitude": lat,
-        "longitude": lng,
-        "agronomic_issue": insights.agronomic_issue,
-        "severity_index": insights.severity_index,
-        "scouting_notes": insights.scouting_notes,
-        "applied_to_mrtn": False
-    }
-    try:
-        if os.path.exists(DATA_FILE_PATH):
-            with open(DATA_FILE_PATH, "r") as file:
-                data = json.load(file)
-        else:
-            data = []
-            
-        data.append(payload_record)
-        with open(DATA_FILE_PATH, "w") as file:
-            json.dump(data, file, indent=2)
-    except Exception as e:
-        logger.error(f"[Orchestrator Failure] Ledger file system write error: {e}")
-        raise HTTPException(status_code=500, detail="Internal server error saving telemetry.")
-    return payload_record
+    report_id = custom_id if custom_id else f"PIN-{int(now.timestamp())}"
+    
+    new_report = FieldReport(
+        id=report_id,
+        user_id=user_id,
+        latitude=lat,
+        longitude=lng,
+        agronomic_issue=insights.agronomic_issue,
+        severity_index=insights.severity_index,
+        scouting_notes=insights.scouting_notes,
+        timestamp=now
+    )
+    
+    db.add(new_report)
+    db.commit()
+    db.refresh(new_report)
+    return new_report
+
+# --- AUTHENTICATION ROUTES ---
+
+@app.post("/api/auth/register", response_model=UserOut)
+def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
+    """
+    Registers a new field operator or agronomist and initializes their profile.
+    """
+    existing_user = db.query(User).filter(User.email == user_in.email).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered in local ledger")
+    
+    new_user = User(
+        email=user_in.email,
+        hashed_password=get_password_hash(user_in.password),
+        role=user_in.role
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    
+    # Auto-initialize an empty profile
+    profile = UserProfile(user_id=new_user.id)
+    db.add(profile)
+    db.commit()
+    
+    return new_user
+
+@app.post("/api/auth/login", response_model=Token)
+def login_user(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """
+    Secure login endpoint using local password verification and JWT generation.
+    """
+    user = db.query(User).filter(User.email == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    access_token = create_access_token(data={"sub": user.email})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+# --- PROFILE MANAGEMENT ROUTES ---
+
+@app.get("/api/profile/me", response_model=UserProfileAggregated)
+def get_my_profile(current_user: User = Depends(get_current_user)):
+    """
+    Returns the authenticated user's details and their associated profile.
+    """
+    # Pydantic's from_attributes will handle the nested profile relationship
+    return current_user
+
+@app.patch("/api/profile/me", response_model=ProfileOut)
+def update_profile(profile_in: ProfileUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    profile = current_user.profile
+    for key, value in profile_in.model_dump(exclude_unset=True).items():
+        setattr(profile, key, value)
+    db.commit()
+    db.refresh(profile)
+    return profile
+
+@app.get("/api/reports", response_model=List[Dict[str, Any]])
+def get_field_reports(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """
+    Returns field reports based on RLS logic.
+    Admins see everything; users see their own and benchmark data.
+    """
+    db.execute(text(f"SET LOCAL app.current_user_id = '{current_user.id}'"))
+    
+    if current_user.role == UserRole.SystemAdmin:
+        return db.query(FieldReport).all()
+    
+    return db.query(FieldReport).filter(
+        (FieldReport.user_id == current_user.id) | (FieldReport.is_benchmark == True)
+    ).all()
 
 @app.post("/api/v1/telemetry/log")
 async def log_system_telemetry(request: SystemTelemetryRequest):
@@ -231,10 +320,12 @@ async def log_system_telemetry(request: SystemTelemetryRequest):
 async def handle_field_telemetry_stream(
     latitude: float = Form(...),
     longitude: float = Form(...),
-    user_role: str = Form("Farm Hand"),
-    media_file: UploadFile = File(None)
+    media_file: UploadFile = File(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
-    logger.info(f"[Ingestion Core] Stream active for role [{user_role}] at coordinates: ({latitude}, {longitude})")
+    user_role = current_user.role.value
+    logger.info(f"[Ingestion Core] Stream active for {current_user.email} [{user_role}] at ({latitude}, {longitude})")
     
     local_url = None
     if media_file:
@@ -257,8 +348,8 @@ async def handle_field_telemetry_stream(
         transcript = "Manual field flag marker dropped by operator."
         
     parsed_insights = voice_communicator_agent_worker(transcript)
-    # Add media URL to insights
-    final_payload = orchestrator_agent_worker(insights=parsed_insights, lat=latitude, lng=longitude, user_role=user_role)
+    # Binds the report to the authenticated user ID
+    final_payload = orchestrator_agent_worker(db=db, user_id=current_user.id, insights=parsed_insights, lat=latitude, lng=longitude)
     return {
         "status": "success", 
         "message": "Multimodal stream processed locally.", 
@@ -268,7 +359,7 @@ async def handle_field_telemetry_stream(
     }
 
 @app.post("/api/v1/analyze")
-async def analyze_field_data(request: AnalyzeRequest):
+async def analyze_field_data(request: AnalyzeRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Unified AI Ingestion endpoint. 
     Fulfills the 'Integrated Flow' requirement by bridging Frontend Voice to Backend Intelligence.
@@ -285,7 +376,7 @@ async def analyze_field_data(request: AnalyzeRequest):
     # Log to the local audit ledger to ensure complete data sovereignty
     try:
         # Reuse unique_id for the ledger record
-        orchestrator_agent_worker(insights=insights, lat=lat, lng=lng, user_role="Intelligence Core", custom_id=unique_id)
+        orchestrator_agent_worker(db=db, user_id=current_user.id, insights=insights, lat=lat, lng=lng, custom_id=unique_id)
     except Exception as e:
         logger.error(f"Failed to log telemetry: {e}")
         # We continue as the primary goal is returning the AI insight

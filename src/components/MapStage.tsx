@@ -1,9 +1,6 @@
 // src/components/MapStage.tsx
 import React from 'react';
 
-// GPS Mock for Android/PWA readiness - ensures status persists even if browser location API hangs
-const GPS_MOCK_ENABLED = import.meta.env.DEV;
-
 export const MapStage: React.FC<any> = ({ fieldId, setFieldId, currentRole, gpsSatelliteCount }) => {
   const isLocked = gpsSatelliteCount >= 6;
   const gpsStatus = isLocked ? `GPS: LOCKED (${gpsSatelliteCount} SAT)` : "GPS: SEARCHING...";
@@ -26,11 +23,11 @@ export const MapStage: React.FC<any> = ({ fieldId, setFieldId, currentRole, gpsS
         {/* Technical HUD Overlays */}
         <div className="absolute top-4 left-4 flex flex-col gap-1.5 pointer-events-none">
           <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-2 py-1 rounded border border-white/5 shadow-xl">
-            <div className={`w-1.5 h-1.5 rounded-full ${GPS_MOCK_ENABLED ? 'bg-amber-400' : 'bg-[#CCFF00] animate-pulse'}`} />
+            <div className={`w-1.5 h-1.5 rounded-full ${isLocked ? 'bg-[#CCFF00] animate-pulse' : 'bg-amber-400'}`} />
             <span className="text-[10px] font-mono font-black text-white/80 uppercase tracking-widest">{gpsStatus}</span>
           </div>
           <div className="bg-black/20 backdrop-blur-sm px-2 py-1 rounded border border-white/5 flex items-center gap-2">
-            <span className="text-[9px] font-mono font-bold text-white/40 uppercase tracking-[0.2em]">Matrix ID: {fieldId}</span>
+            <span className="text-[9px] font-mono font-black text-vibe-teal uppercase tracking-[0.2em]">Matrix ID: {fieldId}</span>
             {(currentRole === 'Administrator' || currentRole === 'Farm Manager') && (
               <button 
                 onClick={() => {

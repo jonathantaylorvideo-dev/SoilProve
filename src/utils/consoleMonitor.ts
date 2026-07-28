@@ -7,6 +7,13 @@
 const loggedErrors = new Set<string>();
 let errorCount = 0;
 
+// Store original console methods
+const originalConsole = {
+  log: console.log,
+  warn: console.warn,
+  error: console.error
+};
+
 /**
  * Generate error signature for deduplication
  */
@@ -34,9 +41,25 @@ function shouldSuppressError(signature: string): boolean {
     /Failed to fetch/i,
     /NetworkError/i,
     /Load failed/i,
+    /FeatureLifecycle:sentence-player/i,
+    /SettingsRoutes: \[voice-trace\]/i,
+    /Re-entrant handleLifecycle call/i
   ];
 
   return suppressPatterns.some(pattern => pattern.test(signature));
+}
+
+/**
+ * Intercept console methods to filter noise
+ */
+function interceptConsole(method: 'log' | 'warn' | 'error', args: any[]) {
+  const signature = args.map(arg => getErrorSignature(arg)).join(' ');
+  
+  if (shouldSuppressError(signature)) {
+    return; // Drop the log
+  }
+  
+  originalConsole[method].apply(console, args);
 }
 
 /**
@@ -114,6 +137,11 @@ export function getErrorStats(): { logged: number; total: number } {
  * Initialize console monitor
  */
 export function initConsoleMonitor(): void {
+  // Monkey-patch console to catch library noise
+  console.log = (...args) => interceptConsole('log', args);
+  console.warn = (...args) => interceptConsole('warn', args);
+  console.error = (...args) => interceptConsole('error', args);
+
   // Listen for unhandled promise rejections
   window.addEventListener('unhandledrejection', handleUnhandledRejection);
   
@@ -127,6 +155,11 @@ export function initConsoleMonitor(): void {
  * Cleanup console monitor
  */
 export function cleanupConsoleMonitor(): void {
+  // Restore original methods
+  console.log = originalConsole.log;
+  console.warn = originalConsole.warn;
+  console.error = originalConsole.error;
+
   window.removeEventListener('unhandledrejection', handleUnhandledRejection);
   window.removeEventListener('error', handleError);
   console.log('🔍 Console monitor cleaned up');
